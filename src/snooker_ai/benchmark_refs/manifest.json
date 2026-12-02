@@ -1,0 +1,14 @@
+{
+  "v2/planner.py": "13fb65dd45cd444ad08d21a7c09cf2b7baef946c2422e1585a87c4b67d69ddf7",
+  "v2/route_quality.py": "1d4f19688b4ce98b26163cbc5bd7f5675eadf523a897d52854142324d8283fd0",
+  "v2_archive": {
+    "name": "snooker_robust_patch_v2.zip",
+    "sha256": "f347e6352f1eec0a2fc351d6d1d012d16a43b3c8d0eb43f42c0075a0907870a1"
+  },
+  "v3/planner.py": "6a37118f2e35a5436cd91f57fdac60551c4059a42aa09e55dfc6919b2a9e48cc",
+  "v3/route_quality.py": "1d4f19688b4ce98b26163cbc5bd7f5675eadf523a897d52854142324d8283fd0",
+  "v3_archive": {
+    "name": "snooker_policy_risk_v3_patch.zip",
+    "sha256": "4228e77713b6fac8bc585b5e570840660c7d053cee5adaab7503c1573816e7ae"
+  }
+}

@@ -1,0 +1,48 @@
+# Local data and generated artifacts
+.venv/
+env/
+.snooker-python
+.snooker-cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Training / evaluation artifacts
+runs/
+work/
+logs/
+frame/
+frames/
+models/
+/ratings/
+research/
+backups/
+*.pt
+*.pth
+*.onnx
+*.npz
+*.npy
+*.h5
+*.sqlite
+*.db
+
+# Bundled inference checkpoints for the public release
+!/checkpoints/ppo-130.pt
+!/checkpoints/dqn-90.pt
+
+# Local OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets and local configuration
+.env
+.env.*
+*.local
+*.secret

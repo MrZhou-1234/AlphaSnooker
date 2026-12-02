@@ -1,0 +1,28 @@
+{
+  "description": "User supplied rank_0 actor 1039 diagnostic at update 444; unchanged executed input and randomized table/physics values.",
+  "before": {
+    "balls": [
+      {"id": "pink", "colour": "pink", "x": 1.4954380138491898, "y": 1.8083066046294858},
+      {"id": "black", "colour": "black", "x": 0.9255207309714917, "y": 2.49045918066367},
+      {"id": "cue", "colour": "white", "x": 0.7126868337655887, "y": 1.171305171055618}
+    ],
+    "phase": "clearance", "player": 0, "scores": [63, 59],
+    "clearance_on": "pink", "break_points": 9, "stroke": 17,
+    "opponent_profile": [0.06666666666666667, 0.0, 0.13333333333333333]
+  },
+  "executed_shot": {
+    "phi_deg": 41.604335643081775, "cue_speed_mps": 0.6519689837280715,
+    "side": -0.003070869503002162, "top": 0.0074104958108530735,
+    "elevation_deg": 1.095458266609518, "target_id": "pink", "pocket_id": "rc", "intent": "attack"
+  },
+  "table": {
+    "corner_pocket_width": 0.08298327386770613, "side_pocket_width": 0.08698246778904135,
+    "corner_jaw_radius": 0.10162047852491053, "side_jaw_radius": 0.06351279907806909,
+    "corner_shelf_depth": 0.012002418723414631, "side_shelf_depth": 0.00800161248227642
+  },
+  "actual_physics": {
+    "sliding_friction": 0.19663642611422227, "rolling_friction": 0.009662279103704152,
+    "ball_restitution": 0.9589108747533026, "cushion_restitution": 0.8358754116768269
+  },
+  "expected_pink": [1.77807456262, 1.74758523314]
+}

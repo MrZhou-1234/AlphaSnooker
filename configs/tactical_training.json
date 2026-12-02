@@ -1,0 +1,59 @@
+{
+  "uncertainty": {
+    "free_stance_noise_scale": 0.65,
+    "difficulty_noise_gain": 1.0,
+    "execution_model": "physical_units_v1",
+    "fixed_world": true,
+    "position_std_m": 0.0,
+    "friction_relative_std": 0.0,
+    "restitution_std": 0.0,
+    "pocket_geometry_relative_std": 0.0,
+    "aim_std_arcmin": 0.3333333333333333,
+    "aim_max_arcmin": 1.0,
+    "tip_position_std_mm": 0.1,
+    "tip_position_max_mm": 0.5,
+    "ball_speed_std_cms": 1.0,
+    "ball_speed_max_cms": 3.0,
+    "elevation_std_arcmin": 0.3333333333333333,
+    "elevation_max_arcmin": 1.0
+  },
+  "search": {
+    "tree_simulations": 0,
+    "difficulty_calibration_path": null,
+    "cushion_rest_seeds": true,
+    "escape_risk_screen": true,
+    "escape_risk_samples": 8,
+    "escape_risk_top_k": 64,
+    "in_hand_candidates": 12,
+    "in_hand_assess_top_k": 6,
+    "in_hand_assess_samples": 32,
+    "in_hand_confirm_top_k": 3,
+    "in_hand_confirm_samples": 128,
+    "shot_feedback_budget": 12,
+    "escape_refine_budget": 24,
+    "escape_assess_top_k": 3,
+    "escape_assess_samples": 8,
+    "escape_polish_budget": 12,
+    "escape_polish_samples": 12,
+    "escape_exposure_weight": 4.0,
+    "escape_reference_one": [
+      0.9,
+      0.95,
+      0.97
+    ],
+    "escape_reference_two": [
+      0.8,
+      0.9,
+      0.95
+    ],
+    "escape_reference_multi": [
+      0.5,
+      0.8,
+      0.9
+    ],
+    "fixed_match_layout": true
+  },
+  "reward": {
+    "profile": "tactical-v1"
+  }
+}

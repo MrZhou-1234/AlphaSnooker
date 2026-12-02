@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Snooker Studio V5 · 对局回放</title>
+  <link rel="stylesheet" href="/assets/game.css">
+  <link rel="stylesheet" href="/replay.css">
+  <script type="importmap">{"imports":{"three":"/assets/vendor/three.module.js","three/addons/controls/OrbitControls.js":"/assets/vendor/OrbitControls.js"}}</script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><span class="brand-mark">S<span>●</span></span><div>SNOOKER <b>STUDIO</b><small>V5 · 对局回放</small></div></a>
+    <span id="fileName" class="file-name"></span>
+    <label class="open-file">打开对局 <input id="file" type="file" accept=".json,application/json"></label>
+  </header>
+  <main>
+    <section class="arena">
+      <div class="camera-bar" role="group" aria-label="球桌视角"><button data-camera="broadcast" class="active">立体视角</button><button data-camera="top">2D 俯视</button><button data-camera="walk">第一人称</button><button data-camera="cue">瞄准</button><button id="resetCamera" title="重置视角">↺</button></div>
+      <div class="arena-scene">
+      <div id="viewport"></div>
+      <div class="scoreboard">
+        <div id="player0" class="player active"><span class="turn-dot"></span><div><small id="name0">PLAYER A</small><strong id="label0">玩家 1</strong></div><div class="score-stack"><b id="score0">0</b><span id="break0" class="live-break" hidden></span></div></div>
+        <div class="frame-score"><small id="frameCaption">对局回放</small><b id="frameNumber">—</b><span id="phase">读取中</span></div>
+        <div id="player1" class="player"><div class="score-stack"><b id="score1">0</b><span id="break1" class="live-break" hidden></span></div><div><small id="name1">PLAYER B</small><strong id="label1">玩家 2</strong></div><span class="turn-dot"></span></div>
+      </div>
+      <div class="table-info"><span class="live-dot"></span><span id="tableInfo">标准斯诺克球桌</span></div>
+      <div class="arena-bottom"><div class="legend"><span><i class="ideal"></i>理想路径</span><span><i class="actual"></i>执行路径</span></div><div class="interaction-tip">右键旋转 · 滚轮缩放 · A / D 绕桌 · X 蹲下</div><button id="fullscreen" class="icon" title="全屏">⛶</button></div>
+      </div>
+    </section>
+    <aside>
+      <div class="panel-top"><div><small>FRAME REPLAY</small><h1>回看每一杆</h1></div><span id="turnBadge" class="badge">—</span></div>
+      <div class="panel-scroll">
+        <section class="control-section">
+          <div class="section-title"><h2>击球记录</h2><span id="shotCount">—</span></div>
+          <select id="strokeSelect" aria-label="选择击球杆号"></select>
+          <p id="policy" class="help model-name"></p>
+          <div id="strokeLabels" class="stroke-labels" aria-label="本杆战术与结果" hidden></div>
+          <div class="details"><span>意图 / 目标</span><b id="intent">—</b><span>方向角</span><b id="angle">—</b><span>杆速</span><b id="replaySpeed">—</b><span>左右塞 / 高低杆</span><b id="replaySpin">—</b><span>抬杆角度</span><b id="replayElevation">—</b><span>本杆结果</span><b id="result">—</b></div>
+        </section>
+        <section class="control-section">
+          <div class="section-title"><h2>播放显示</h2><button id="startPose" class="text-button">出杆前</button></div>
+          <label class="option"><input id="ideal" type="checkbox" checked> 理想路径</label>
+          <label class="option"><input id="actual" type="checkbox" checked> 执行路径</label>
+          <label class="option"><input id="autoNext" type="checkbox" checked> 连续播放下一杆</label>
+          <button id="endPose" class="outline-button">查看记录的杆后局面</button>
+          <div class="section-title setting"><label for="brightness">灯光亮度</label><span id="brightnessValue">100%</span></div><input id="brightness" type="range" min=".35" max="2" step=".05" value="1">
+          <div class="section-title setting"><label for="zoom">画面缩放</label><span id="zoomValue">100%</span></div><input id="zoom" type="range" min=".75" max="1.8" step=".05" value="1">
+        </section>
+        <section class="control-section"><div class="section-title"><h2>轨迹来源</h2><span id="source">—</span></div><p id="status" class="help" role="status" aria-live="polite">正在载入球桌…</p><p id="comparison" class="comparison"></p></section>
+        <section class="control-section"><div class="section-title"><h2>本局统计</h2></div><div id="stats" class="stats"></div></section>
+      </div>
+    </aside>
+  </main>
+  <footer class="replay-controls">
+    <div class="transport"><button id="prev" title="上一杆">← 上一杆</button><button id="play" class="primary" disabled>播放</button><button id="restart" disabled>重播</button><button id="next" title="下一杆">下一杆 →</button></div>
+    <div class="timeline"><div><span id="progressLabel">第 — 杆</span><span id="timeLabel">0.00 / 0.00 s</span></div><input id="scrub" type="range" min="0" max="1000" value="0" disabled aria-label="本杆播放进度"></div>
+    <select id="playSpeed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+  </footer>
+  <script type="module" src="/replay.js"></script>
+</body>
+</html>

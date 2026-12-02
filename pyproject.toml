@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "snooker-ai"
+version = "0.3.0"
+description = "Physics-search snooker planning and remote self-play reinforcement learning"
+readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE", "NOTICE.md", "LICENSES/*.txt"]
+requires-python = ">=3.10,<3.14"
+dependencies = ["numpy>=1.26,<3", "scipy>=1.12,<2", "pooltool-billiards==0.6.0", "numba>=0.59,<0.63", "llvmlite>=0.44,<0.46"]
+
+[project.optional-dependencies]
+train = ["torch>=2.5,<3"]
+calibrate = ["scikit-learn>=1.3,<2"]
+dev = ["pytest>=8,<9", "ruff>=0.9,<1"]
+vision = ["opencv-python-headless>=4.10,<4.12"]
+physics3d = ["mujoco>=3.3,<4"]
+ratings = ["beautifulsoup4>=4.12,<5"]
+
+[project.scripts]
+snooker-ai = "snooker_ai.cli:main"
+snooker-ai-game = "snooker_ai.game:main"
+snooker-ai-ratings = "snooker_ai.ratings.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+snooker_ai = ["web/*.html", "web/*.css", "web/*.js", "web/vendor/*.js", "web/vendor/*.txt", "benchmark_refs/manifest.json", "benchmark_refs/*/*.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: real pooltool simulation", "training: small CPU training pipeline verification"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/test_training.py" = ["E402"]
+

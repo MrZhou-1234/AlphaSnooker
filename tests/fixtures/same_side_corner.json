@@ -1,0 +1,78 @@
+{
+  "description": "Adjacent left rail then same lb corner; real pooltool nominal pots at both speeds, not a cross-table bank.",
+  "state": {
+    "balls": [
+      {
+        "id": "cue",
+        "colour": "white",
+        "x": 0.0630008759534802,
+        "y": 1.0020210228835245
+      },
+      {
+        "id": "red1",
+        "colour": "red",
+        "x": 0.04,
+        "y": 0.45
+      },
+      {
+        "id": "black",
+        "colour": "black",
+        "x": 0.889,
+        "y": 2.8
+      }
+    ],
+    "phase": "red",
+    "player": 0,
+    "scores": [
+      0,
+      0
+    ],
+    "clearance_on": "yellow",
+    "cue_in_hand": false,
+    "break_points": 0,
+    "stroke": 0,
+    "referee_required": null,
+    "free_ball": false,
+    "hand_area": "d",
+    "ruleset": "standard",
+    "winner": null,
+    "result_reason": null,
+    "pending_choices": [],
+    "foul_before": null,
+    "fouler": null,
+    "miss_count": 0,
+    "miss_warned": false,
+    "miss_key": null,
+    "miss_called": false,
+    "opponent_profile": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "learner_seat": null
+  },
+  "slow_shot": {
+    "phi_deg": 267.6140559696112,
+    "cue_speed_mps": 0.65,
+    "side": 0.0,
+    "top": 0.0,
+    "elevation_deg": 0.0,
+    "target_id": "red1",
+    "pocket_id": "lb",
+    "intent": "bank",
+    "cue_position": null,
+    "decision": null
+  },
+  "fast_shot": {
+    "phi_deg": 267.6140559696112,
+    "cue_speed_mps": 0.9,
+    "side": 0.0,
+    "top": 0.0,
+    "elevation_deg": 0.0,
+    "target_id": "red1",
+    "pocket_id": "lb",
+    "intent": "bank",
+    "cue_position": null,
+    "decision": null
+  }
+}

@@ -1,0 +1,449 @@
+{
+  "dataset_version": 1,
+  "seed": 20261017,
+  "table": {
+    "width": 1.778,
+    "length": 3.569,
+    "baulk_y": 0.737,
+    "d_radius": 0.292,
+    "corner_pocket_width": 0.083,
+    "side_pocket_width": 0.087,
+    "corner_pocket_depth": 0.036,
+    "side_pocket_depth": 0.02413,
+    "corner_pocket_radius": 0.1016,
+    "side_pocket_radius": 0.042672,
+    "corner_jaw_radius": 0.1016,
+    "side_jaw_radius": 0.0635,
+    "cushion_height": 0.028,
+    "rail_top_width": 0.12,
+    "corner_pocket_angle": 0.0,
+    "side_pocket_angle": 0.0,
+    "corner_shelf_depth": 0.012,
+    "side_shelf_depth": 0.008,
+    "pocket_drop_clearance": 0.006,
+    "pocket_lip_restitution": 0.35,
+    "pocket_lip_friction": 0.2
+  },
+  "physics": {
+    "radius": 0.02625,
+    "mass": 0.142,
+    "sliding_friction": 0.2,
+    "rolling_friction": 0.01,
+    "spin_friction": 0.4444444444,
+    "ball_restitution": 0.95,
+    "ball_friction": 0.05,
+    "cushion_restitution": 0.85,
+    "cushion_friction": 0.2,
+    "gravity": 9.81,
+    "cue_mass": 0.478,
+    "cue_end_mass": 0.00473,
+    "cue_tip_radius": 0.0106045,
+    "cue_length": 1.45,
+    "cue_shaft_radius": 0.00475,
+    "cue_butt_radius": 0.015,
+    "cue_backstroke": 0.18,
+    "cue_clearance": 0.0005,
+    "max_elevation_deg": 20.0,
+    "max_elevated_cue_speed": 2.0,
+    "max_cue_speed": 5.0,
+    "max_tip_offset": 0.65,
+    "max_events": 10000,
+    "max_shot_seconds": 90.0,
+    "surface": {
+      "nap_strength": 0.0,
+      "nap_axis_deg": 90.0,
+      "tilt_x": 0.0,
+      "tilt_y": 0.0,
+      "temperature_c": 20.0,
+      "humidity": 0.5,
+      "temperature_coefficient": 0.0,
+      "humidity_coefficient": 0.0,
+      "kick_probability": 0.0,
+      "kick_friction_scale": 3.0,
+      "integration_dt": 0.002,
+      "seed": 42,
+      "patches": []
+    },
+    "per_ball": [],
+    "backend": "pooltool",
+    "timestep_3d": 0.0005
+  },
+  "uncertainty": {
+    "position_std_m": 0.0004,
+    "aim_std_deg": 0.06,
+    "speed_relative_std": 0.015,
+    "tip_std": 0.008,
+    "friction_relative_std": 0.03,
+    "restitution_std": 0.008,
+    "pocket_geometry_relative_std": 0.015,
+    "difficulty_noise_gain": 1.0,
+    "elevation_std_deg": 0.1,
+    "execution_bias": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "execution_covariance": []
+  },
+  "cases": [
+    {
+      "id": "verified-jaw-00",
+      "tags": [
+        "jaw-sensitive",
+        "verified-nominal-jaw"
+      ],
+      "state": {
+        "balls": [
+          {
+            "id": "yellow",
+            "colour": "yellow",
+            "x": 1.181,
+            "y": 0.737
+          },
+          {
+            "id": "green",
+            "colour": "green",
+            "x": 0.597,
+            "y": 0.737
+          },
+          {
+            "id": "brown",
+            "colour": "brown",
+            "x": 0.889,
+            "y": 0.737
+          },
+          {
+            "id": "blue",
+            "colour": "blue",
+            "x": 0.889,
+            "y": 1.7845
+          },
+          {
+            "id": "pink",
+            "colour": "pink",
+            "x": 0.889,
+            "y": 2.67675
+          },
+          {
+            "id": "black",
+            "colour": "black",
+            "x": 0.889,
+            "y": 3.245
+          },
+          {
+            "id": "cue",
+            "colour": "white",
+            "x": 1.4424523864584475,
+            "y": 1.2714688146322797
+          },
+          {
+            "id": "red1",
+            "colour": "red",
+            "x": 1.718,
+            "y": 1.6644999999999999
+          }
+        ],
+        "phase": "red",
+        "player": 0,
+        "scores": [
+          0,
+          0
+        ],
+        "clearance_on": "yellow",
+        "cue_in_hand": false,
+        "break_points": 0,
+        "stroke": 0,
+        "referee_required": null,
+        "free_ball": false,
+        "hand_area": "d",
+        "ruleset": "standard",
+        "winner": null,
+        "result_reason": null,
+        "pending_choices": [],
+        "foul_before": null,
+        "fouler": null,
+        "miss_count": 0,
+        "miss_warned": false,
+        "miss_key": null,
+        "miss_called": false,
+        "opponent_profile": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "learner_seat": null
+      },
+      "probes": [
+        {
+          "label": "verified_jaw_pot",
+          "shot": {
+            "phi_deg": 55.56634299452796,
+            "cue_speed_mps": 0.65,
+            "side": 0.0,
+            "top": 0.0,
+            "elevation_deg": 1.0,
+            "target_id": "red1",
+            "pocket_id": "rc",
+            "intent": "attack",
+            "cue_position": null,
+            "decision": null
+          },
+          "expected_nominal_route": {
+            "target_potted": true,
+            "target_pocket_id": "rc",
+            "target_cushion_before_pot": true,
+            "target_jaw_before_pot": true,
+            "target_cushion_count": 1,
+            "cue_cushion_before_first_ball": false
+          }
+        }
+      ],
+      "source": {
+        "generator": "bounded-near-rail-angle-speed-grid",
+        "verification": "real pooltool accepted pot; legal adjudication; no parameter changes"
+      }
+    },
+    {
+      "id": "verified-jaw-01",
+      "tags": [
+        "jaw-sensitive",
+        "verified-nominal-jaw"
+      ],
+      "state": {
+        "balls": [
+          {
+            "id": "yellow",
+            "colour": "yellow",
+            "x": 1.181,
+            "y": 0.737
+          },
+          {
+            "id": "green",
+            "colour": "green",
+            "x": 0.597,
+            "y": 0.737
+          },
+          {
+            "id": "brown",
+            "colour": "brown",
+            "x": 0.889,
+            "y": 0.737
+          },
+          {
+            "id": "blue",
+            "colour": "blue",
+            "x": 0.889,
+            "y": 1.7845
+          },
+          {
+            "id": "pink",
+            "colour": "pink",
+            "x": 0.889,
+            "y": 2.67675
+          },
+          {
+            "id": "black",
+            "colour": "black",
+            "x": 0.889,
+            "y": 3.245
+          },
+          {
+            "id": "cue",
+            "colour": "white",
+            "x": 1.3328962309083812,
+            "y": 1.3308783751631816
+          },
+          {
+            "id": "red1",
+            "colour": "red",
+            "x": 1.678,
+            "y": 1.6644999999999999
+          }
+        ],
+        "phase": "red",
+        "player": 0,
+        "scores": [
+          0,
+          0
+        ],
+        "clearance_on": "yellow",
+        "cue_in_hand": false,
+        "break_points": 0,
+        "stroke": 0,
+        "referee_required": null,
+        "free_ball": false,
+        "hand_area": "d",
+        "ruleset": "standard",
+        "winner": null,
+        "result_reason": null,
+        "pending_choices": [],
+        "foul_before": null,
+        "fouler": null,
+        "miss_count": 0,
+        "miss_warned": false,
+        "miss_key": null,
+        "miss_called": false,
+        "opponent_profile": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "learner_seat": null
+      },
+      "probes": [
+        {
+          "label": "verified_jaw_pot",
+          "shot": {
+            "phi_deg": 45.03080735989983,
+            "cue_speed_mps": 0.65,
+            "side": 0.0,
+            "top": 0.0,
+            "elevation_deg": 0.0,
+            "target_id": "red1",
+            "pocket_id": "rc",
+            "intent": "attack",
+            "cue_position": null,
+            "decision": null
+          },
+          "expected_nominal_route": {
+            "target_potted": true,
+            "target_pocket_id": "rc",
+            "target_cushion_before_pot": true,
+            "target_jaw_before_pot": true,
+            "target_cushion_count": 1,
+            "cue_cushion_before_first_ball": false
+          }
+        }
+      ],
+      "source": {
+        "generator": "bounded-near-rail-angle-speed-grid",
+        "verification": "real pooltool accepted pot; legal adjudication; no parameter changes"
+      }
+    },
+    {
+      "id": "verified-jaw-02",
+      "tags": [
+        "jaw-sensitive",
+        "verified-nominal-jaw"
+      ],
+      "state": {
+        "balls": [
+          {
+            "id": "yellow",
+            "colour": "yellow",
+            "x": 1.181,
+            "y": 0.737
+          },
+          {
+            "id": "green",
+            "colour": "green",
+            "x": 0.597,
+            "y": 0.737
+          },
+          {
+            "id": "brown",
+            "colour": "brown",
+            "x": 0.889,
+            "y": 0.737
+          },
+          {
+            "id": "blue",
+            "colour": "blue",
+            "x": 0.889,
+            "y": 1.7845
+          },
+          {
+            "id": "pink",
+            "colour": "pink",
+            "x": 0.889,
+            "y": 2.67675
+          },
+          {
+            "id": "black",
+            "colour": "black",
+            "x": 0.889,
+            "y": 3.245
+          },
+          {
+            "id": "cue",
+            "colour": "white",
+            "x": 1.2158622108163857,
+            "y": 1.4024213886817258
+          },
+          {
+            "id": "red1",
+            "colour": "red",
+            "x": 1.618,
+            "y": 1.6644999999999999
+          }
+        ],
+        "phase": "red",
+        "player": 0,
+        "scores": [
+          0,
+          0
+        ],
+        "clearance_on": "yellow",
+        "cue_in_hand": false,
+        "break_points": 0,
+        "stroke": 0,
+        "referee_required": null,
+        "free_ball": false,
+        "hand_area": "d",
+        "ruleset": "standard",
+        "winner": null,
+        "result_reason": null,
+        "pending_choices": [],
+        "foul_before": null,
+        "fouler": null,
+        "miss_count": 0,
+        "miss_warned": false,
+        "miss_key": null,
+        "miss_called": false,
+        "opponent_profile": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "learner_seat": null
+      },
+      "probes": [
+        {
+          "label": "verified_jaw_pot",
+          "shot": {
+            "phi_deg": 34.092828795286074,
+            "cue_speed_mps": 0.65,
+            "side": 0.0,
+            "top": 0.0,
+            "elevation_deg": 1.0,
+            "target_id": "red1",
+            "pocket_id": "rc",
+            "intent": "attack",
+            "cue_position": null,
+            "decision": null
+          },
+          "expected_nominal_route": {
+            "target_potted": true,
+            "target_pocket_id": "rc",
+            "target_cushion_before_pot": true,
+            "target_jaw_before_pot": true,
+            "target_cushion_count": 1,
+            "cue_cushion_before_first_ball": false
+          }
+        }
+      ],
+      "source": {
+        "generator": "bounded-near-rail-angle-speed-grid",
+        "verification": "real pooltool accepted pot; legal adjudication; no parameter changes"
+      }
+    }
+  ],
+  "skipped_records": [],
+  "limitations": [
+    "Artificial decision-state suite, not a match-win benchmark.",
+    "Setup tags do not assert physical pot or escape success.",
+    "No decision state reconstructed from incomplete frame logs."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "physics": {
+    "backend": "mujoco",
+    "timestep_3d": 0.0005,
+    "max_shot_seconds": 45
+  },
+  "search": {
+    "max_candidates": 12,
+    "cem_iterations": 0,
+    "population": 12,
+    "elites": 4,
+    "robust_top_k": 2,
+    "robust_samples": 2,
+    "response_depth": 0
+  }
+}

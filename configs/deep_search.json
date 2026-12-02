@@ -1,0 +1,15 @@
+{
+  "search": {
+    "seed": 42,
+    "max_candidates": 192,
+    "cem_iterations": 6,
+    "population": 128,
+    "elites": 16,
+    "robust_top_k": 12,
+    "robust_samples": 128,
+    "response_candidates": 48,
+    "response_depth": 2,
+    "risk_aversion": 0.6,
+    "lower_tail_weight": 0.3
+  }
+}

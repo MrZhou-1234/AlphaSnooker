@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "worker_seed": 6024,
+  "stage": "full",
+  "state": {
+    "balls": [
+      {
+        "id": "yellow",
+        "colour": "yellow",
+        "x": 1.181,
+        "y": 0.737
+      },
+      {
+        "id": "red8",
+        "colour": "red",
+        "x": 1.705628019092937,
+        "y": 0.04469233648849638
+      },
+      {
+        "id": "cue",
+        "colour": "white",
+        "x": 0.29578999633466524,
+        "y": 0.8644608944851604
+      },
+      {
+        "id": "green",
+        "colour": "green",
+        "x": 0.597,
+        "y": 0.737
+      },
+      {
+        "id": "black",
+        "colour": "black",
+        "x": 1.1596191393219442,
+        "y": 3.459624519730386
+      },
+      {
+        "id": "brown",
+        "colour": "brown",
+        "x": 0.889,
+        "y": 0.737
+      },
+      {
+        "id": "pink",
+        "colour": "pink",
+        "x": 1.2107373541694058,
+        "y": 2.671287646831861
+      },
+      {
+        "id": "blue",
+        "colour": "blue",
+        "x": 0.889,
+        "y": 1.7845
+      }
+    ],
+    "phase": "red",
+    "player": 1,
+    "scores": [
+      13,
+      54
+    ],
+    "clearance_on": "yellow",
+    "cue_in_hand": false,
+    "break_points": 0,
+    "stroke": 47,
+    "referee_required": null,
+    "free_ball": false,
+    "hand_area": "d",
+    "ruleset": "standard",
+    "winner": null,
+    "result_reason": null,
+    "pending_choices": [],
+    "foul_before": null,
+    "fouler": null,
+    "miss_count": 0,
+    "miss_warned": false,
+    "miss_key": null,
+    "miss_called": false,
+    "opponent_profile": [
+      0.13043478260869565,
+      0,
+      0.21739130434782608
+    ],
+    "learner_seat": null
+  },
+  "table": {
+    "width": 1.778,
+    "length": 3.569,
+    "baulk_y": 0.737,
+    "d_radius": 0.292,
+    "corner_pocket_width": 0.08297449160657194,
+    "side_pocket_width": 0.08697326228640671,
+    "corner_pocket_depth": 0.036,
+    "side_pocket_depth": 0.02413,
+    "corner_pocket_radius": 0.1016,
+    "side_pocket_radius": 0.042672,
+    "corner_jaw_radius": 0.10163123433144465,
+    "side_jaw_radius": 0.06351952145715291,
+    "cushion_height": 0.028,
+    "rail_top_width": 0.12,
+    "corner_pocket_angle": 0,
+    "side_pocket_angle": 0,
+    "corner_shelf_depth": 0.012003689094265118,
+    "side_shelf_depth": 0.008002459396176744,
+    "pocket_drop_clearance": 0.006,
+    "pocket_lip_restitution": 0.35,
+    "pocket_lip_friction": 0.2
+  },
+  "rng_state": {
+    "bit_generator": "PCG64",
+    "state": {
+      "state": 324128047346434860315894069053983902914,
+      "inc": 143800625955876900948152411288096337529
+    },
+    "has_uint32": 1,
+    "uinteger": 2847358803
+  },
+  "diagnostic_source": "User supplied worker diagnostic; includes post-stroke state/table. The exact perturbed observation and planner RNG at failure were not saved.",
+  "reproduction": {
+    "observation_seed": 6040,
+    "search_seed": 6040,
+    "observed_state": {
+      "balls": [
+        {
+          "id": "yellow",
+          "colour": "yellow",
+          "x": 1.1807860248520305,
+          "y": 0.7376640533991545
+        },
+        {
+          "id": "red8",
+          "colour": "red",
+          "x": 1.704811928383194,
+          "y": 0.04446421279001172
+        },
+        {
+          "id": "cue",
+          "colour": "white",
+          "x": 0.2956401638292224,
+          "y": 0.8642794489636948
+        },
+        {
+          "id": "green",
+          "colour": "green",
+          "x": 0.5966795401652295,
+          "y": 0.7371328139069678
+        },
+        {
+          "id": "black",
+          "colour": "black",
+          "x": 1.160119795430979,
+          "y": 3.4598580934229375
+        },
+        {
+          "id": "brown",
+          "colour": "brown",
+          "x": 0.8892299123336417,
+          "y": 0.7377978986633587
+        },
+        {
+          "id": "pink",
+          "colour": "pink",
+          "x": 1.2111975632791985,
+          "y": 2.671512075552691
+        },
+        {
+          "id": "blue",
+          "colour": "blue",
+          "x": 0.8887894263456089,
+          "y": 1.785019085188669
+        }
+      ],
+      "phase": "red",
+      "player": 1,
+      "scores": [
+        13,
+        54
+      ],
+      "clearance_on": "yellow",
+      "cue_in_hand": false,
+      "break_points": 0,
+      "stroke": 47,
+      "referee_required": null,
+      "free_ball": false,
+      "hand_area": "d",
+      "ruleset": "standard",
+      "winner": null,
+      "result_reason": null,
+      "pending_choices": [],
+      "foul_before": null,
+      "fouler": null,
+      "miss_count": 0,
+      "miss_warned": false,
+      "miss_key": null,
+      "miss_called": false,
+      "opponent_profile": [
+        0.13043478260869565,
+        0,
+        0.21739130434782608
+      ],
+      "learner_seat": null
+    },
+    "error": "No candidate passed the shared route-quality gate after recovery"
+  }
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Snooker Index · 斯诺克实力观察台</title>
+  <link rel="stylesheet" href="/ratings.css">
+  <script src="/ratings.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Snooker Index 首页"><span class="brand-symbol">S<span>•</span></span><span>SNOOKER<span class="brand-sub">INDEX / 实力观察台</span></span></a>
+      <div class="nav-label">LEADERBOARDS</div>
+      <nav aria-label="排行榜">
+        <button class="nav-item active" id="navPro" data-arena="pro"><span class="nav-icon">◈</span>职业球员<span class="nav-count" id="proCount">—</span></button>
+        <button class="nav-item" id="navAi" data-arena="ai"><span class="nav-icon">⌘</span>AI 模型联赛<span class="nav-arrow">↗</span></button>
+      </nav>
+      <div class="nav-label secondary-label">WORKSPACE</div>
+      <button class="nav-item" id="showSources"><span class="nav-icon">≋</span>数据与采集记录</button>
+      <button class="nav-item" id="showMethod"><span class="nav-icon">ⓘ</span>评分方法</button>
+      <div class="sidebar-bottom">
+        <div class="local-indicator"><i></i>LOCAL WORKSPACE</div>
+        <p>每一次胜负，都有来处。</p>
+        <div class="sidebar-foot">WST · snooker.org<br>Independent Elo ratings</div>
+      </div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div class="breadcrumb">观察台 <span>/</span> <strong id="breadcrumb">职业球员</strong></div>
+        <div class="top-actions"><span class="server-status"><i></i>本地服务</span><button class="icon-button" id="settings" aria-label="更新设置">⚙</button></div>
+      </header>
+      <div class="main-content">
+        <section class="intro">
+          <div><div class="eyebrow" id="eyebrow">THE PROFESSIONAL CIRCUIT</div><h1 id="pageTitle">实力，在交手中显现<span>。</span></h1><p id="pageSubtitle">用比赛胜负观察球员实力，追踪三个赛季的每一次变化。</p></div>
+          <div class="intro-meta"><span class="season-badge" id="rangeBadge">2024 — 2027</span><span id="asOf">等待本地数据</span></div>
+        </section>
+        <div class="notice" id="coverageNotice" hidden></div>
+        <section class="rating-modes" id="ratingModes" aria-label="职业球员评分模式">
+          <div class="mode-tabs" role="group" aria-label="选择评分模式">
+            <button data-rating-mode="outcome" aria-pressed="true" class="active"><span>01</span> 胜负 Elo</button>
+            <button data-rating-mode="performance" aria-pressed="false"><span>02</span> 综合指标 <small>实验</small></button>
+          </div>
+          <p id="modeDescription">按整场胜、平、负连续更新，保留原有评分。</p>
+        </section>
+        <section class="performance-note" id="performanceNote" hidden></section>
+        <section class="metrics" aria-label="榜单概况">
+          <article><span class="metric-label" id="metricLabel0">职业球员</span><strong id="metric0">—</strong><span class="metric-note" id="metricNote0">三个赛季的职业资格并集</span></article>
+          <article><span class="metric-label" id="metricLabel1">已计分比赛</span><strong id="metric1">—</strong><span class="metric-note" id="metricNote1">已结束 · 排除弃权与未赛</span></article>
+          <article><span class="metric-label" id="metricLabel2">榜首 Elo</span><strong id="metric2">—</strong><span class="metric-note" id="metricNote2">初始 1500 · 按赛果连续更新</span></article>
+          <article><span class="metric-label" id="metricLabel3">最近更新</span><strong class="metric-time" id="metric3">—</strong><span class="metric-note" id="metricNote3">自动采集已开启</span></article>
+        </section>
+        <section class="podium" id="podium" aria-label="榜单前三名"></section>
+        <section class="ranking-panel">
+          <div class="panel-heading"><div><div class="eyebrow">THE RATING TABLE</div><h2 id="tableTitle">职业实力榜</h2></div><div class="panel-actions"><button class="text-button" id="exportCsv">↓ 导出 CSV</button><button class="button sync-button" id="refresh"><span>↻</span> 更新数据</button></div></div>
+          <div class="filters">
+            <label class="search-box"><span>⌕</span><input id="search" type="search" placeholder="搜索球员姓名、国家 / 地区…" aria-label="搜索球员"></label>
+            <label class="select-box" id="seasonControl"><span>赛季</span><select id="season" aria-label="选择赛季"><option value="all">三个赛季 · 累计</option><option value="2026">2026 / 27</option><option value="2025">2025 / 26</option><option value="2024">2024 / 25</option></select></label>
+            <label class="select-box" id="nationControl"><span>地区</span><select id="nation" aria-label="筛选国家地区"><option value="">全部</option></select></label>
+            <label class="select-box protocol-control" id="protocolControl" hidden><span>评测协议</span><select id="protocol" aria-label="选择 AI 评测协议"></select></label>
+          </div>
+          <div class="protocol-note" id="protocolNote" hidden></div>
+          <div class="table-scroll"><table class="rating-table"><thead><tr><th class="rank-col">排名</th><th id="nameHeader">球员</th><th><button data-sort="rating" id="ratingSort" class="sort active">Elo 分数 <span>↓</span></button></th><th><button data-sort="games" class="sort">比赛</button></th><th>胜 / 负 / 平</th><th><button data-sort="win_rate" class="sort">胜率</button></th><th class="performance-col" hidden>单局胜率</th><th class="performance-col" hidden>50＋ / 破百</th><th id="lastHeader">最近五场</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+          <div class="empty" id="empty" hidden><span>◈</span><h3>等待比赛数据</h3><p>点击“更新数据”抓取已结束的比赛。采集过程中可以继续浏览已有榜单。</p></div>
+          <div class="table-footer"><span id="rowCount">正在读取本地数据库…</span><span id="unitNote">比赛级 Elo · 分数不是奖金排名</span></div>
+        </section>
+        <section class="matrix-panel" id="matrixPanel" hidden><div class="panel-heading"><div><div class="eyebrow">HEAD TO HEAD</div><h2>模型对战矩阵</h2></div><span class="muted">行模型相对列模型的得分率</span></div><div class="table-scroll" id="matrix"></div></section>
+        <footer class="page-footer"><span>SNOOKER INDEX <i> / </i> 每一次胜负，都有来处。</span><span>职业比赛与仿真 AI 使用独立评分池，分数不可直接对标。</span></footer>
+      </div>
+    </main>
+  </div>
+  <dialog id="playerDialog" class="player-dialog"><button class="dialog-close" data-close="playerDialog" aria-label="关闭球员详情">×</button><div id="playerContent"></div></dialog>
+  <dialog id="methodDialog" class="info-dialog"><button class="dialog-close" data-close="methodDialog" aria-label="关闭">×</button><div class="eyebrow">ABOUT THE NUMBERS</div><h2>分数如何产生</h2><div class="mode-method"><strong>两个评分模式</strong><p>胜负Elo完整保留原公式。综合指标以逐局胜负估计实力，再检验整场胜负、近期状态、50＋率、破百率及每局得分能否改善后续比赛的单局胜率预测。指标权重由数据拟合；留出比赛的log loss至少改善0.001且Brier不变差才启用，否则保留单局基线。它是实验性的独立标尺，分数不能与旧榜直接比较。</p><p>每场特征只取此前日期的数据。同日统一结算；近期状态半衰期180天。明细缺失不记成零次表现；使用中性先验并显示真实覆盖量。长台、防守成功率尚无完整可靠来源，显示“无数据”。历史曲线按当前校准参数回溯重建，不能当成当时发布的预测。</p></div><div class="method-columns"><section><h3>职业球员 · 比赛级 Elo</h3><p>从 2024/25 赛季起，每名球员初始 1500 分。使用 Main Tour 已结束的一对一比赛，以胜负更新分数，K = 24；平局各计 0.5。比分差距、奖金和赛事轮次不额外加权。</p><p>同一天按赛前分数批量结算，跨赛季不重置。赛季筛选展示截至该季的累计 Elo，以及该赛季的战绩。日期主要取来源的赛果登记日期；WST补源的少量赛果采用有明确标记的官方计划开赛日期，均不声称精确完赛时刻。</p><p>名单合并三季职业名册和 WST 官方赛季名单。业余外卡只作为对手参与计算，不进入职业榜；弃权、未赛、未知赛果不计分。少量比赛标记“暂定”，无计分比赛的球员保留在表内。</p><p>这是所选三季窗口内的独立估计，不是 WST 官方排名，也不是球员全职业生涯 Elo。</p></section><section><h3>AI 模型 · 配对整局评级</h3><p>按检查点 SHA256 区分模型，按规划代码、物理参数、规则、候选数量、搜索和执行扰动区分评测池。全15红、0:0开局的 full 池是主榜，残局和专项单列。</p><p>同一随机种子交换身份各打一局。固定基准为 1500，通过全部对手的胜负拟合 Elo；采用种子对抽样和弱先验给出近似95%区间。少于50个完整种子对或少于2个对手标记“暂定”。</p><p>不完整种子对排除，超过10%则整批暂不计分；重复、重叠评测不会重复增加场数。未连接到基准的模型保持未评级。</p><p>等级分帮助观察趋势；原有冠军晋级检验独立保留。两个评分池没有共同交手依据，不能用 AI 分数推断真实职业水平。</p></section></div></dialog>
+  <dialog id="settingsDialog" class="info-dialog settings-dialog"><button class="dialog-close" data-close="settingsDialog" aria-label="关闭">×</button><div class="eyebrow">YOUR LOCAL WORKSPACE</div><h2>更新设置</h2><label class="toggle-line"><div><strong>自动更新职业赛果</strong><span>服务运行期间定期检查网站，关闭服务后停止。</span></div><input id="autoSync" type="checkbox"></label><label class="settings-field">检查间隔<select id="syncInterval"><option value="1800">30 分钟</option><option value="3600">1 小时</option><option value="21600">6 小时（建议）</option><option value="86400">24 小时</option></select></label><p class="muted">历史赛果使用缓存；进行中的赛事会检查新增完赛。每次成功更新会从原始赛果重算，补录和改判不会重复计分。</p><div class="settings-actions"><button class="text-button" id="forceRefresh">重新核对历史数据</button><button class="button primary" id="saveSettings">保存设置</button></div><p class="small muted" id="databasePath"></p></dialog>
+  <dialog id="sourcesDialog" class="info-dialog sources-dialog"><button class="dialog-close" data-close="sourcesDialog" aria-label="关闭">×</button><div class="eyebrow">DATA WITH PROVENANCE</div><h2>数据与采集记录</h2><p class="muted">职业资格与头像优先核对 WST；比赛结果来自 snooker.org 的公开赛果页。每个赛果均保留来源。</p><div id="sourceSummary"></div><div id="sourceRows"></div></dialog>
+  <div class="live-status" id="liveStatus" hidden><i></i><span id="liveText">正在更新</span></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

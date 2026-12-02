@@ -1,0 +1,57 @@
+{
+  "balls": [
+    {
+      "id": "yellow",
+      "colour": "yellow",
+      "x": 1.181,
+      "y": 0.737
+    },
+    {
+      "id": "green",
+      "colour": "green",
+      "x": 0.597,
+      "y": 0.737
+    },
+    {
+      "id": "brown",
+      "colour": "brown",
+      "x": 0.889,
+      "y": 0.737
+    },
+    {
+      "id": "blue",
+      "colour": "blue",
+      "x": 0.889,
+      "y": 1.7845
+    },
+    {
+      "id": "pink",
+      "colour": "pink",
+      "x": 0.889,
+      "y": 2.67675
+    },
+    {
+      "id": "black",
+      "colour": "black",
+      "x": 0.889,
+      "y": 3.245
+    },
+    {
+      "id": "cue",
+      "colour": "white",
+      "x": 0.8773799066967682,
+      "y": 1.1417084812690155
+    }
+  ],
+  "phase": "clearance",
+  "player": 0,
+  "scores": [
+    0,
+    0
+  ],
+  "clearance_on": "yellow",
+  "cue_in_hand": false,
+  "break_points": 0,
+  "stroke": 0,
+  "referee_required": null
+}

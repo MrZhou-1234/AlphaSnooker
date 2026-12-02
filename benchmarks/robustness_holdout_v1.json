@@ -1,0 +1,1104 @@
+{
+  "dataset_version": 1,
+  "seed": 20261018,
+  "table": {
+    "width": 1.778,
+    "length": 3.569,
+    "baulk_y": 0.737,
+    "d_radius": 0.292,
+    "corner_pocket_width": 0.083,
+    "side_pocket_width": 0.087,
+    "corner_pocket_depth": 0.036,
+    "side_pocket_depth": 0.02413,
+    "corner_pocket_radius": 0.1016,
+    "side_pocket_radius": 0.042672,
+    "corner_jaw_radius": 0.1016,
+    "side_jaw_radius": 0.0635,
+    "cushion_height": 0.028,
+    "rail_top_width": 0.12,
+    "corner_pocket_angle": 0.0,
+    "side_pocket_angle": 0.0,
+    "corner_shelf_depth": 0.012,
+    "side_shelf_depth": 0.008,
+    "pocket_drop_clearance": 0.006,
+    "pocket_lip_restitution": 0.35,
+    "pocket_lip_friction": 0.2
+  },
+  "physics": {
+    "radius": 0.02625,
+    "mass": 0.142,
+    "sliding_friction": 0.2,
+    "rolling_friction": 0.01,
+    "spin_friction": 0.4444444444,
+    "ball_restitution": 0.95,
+    "ball_friction": 0.05,
+    "cushion_restitution": 0.85,
+    "cushion_friction": 0.2,
+    "gravity": 9.81,
+    "cue_mass": 0.478,
+    "cue_end_mass": 0.00473,
+    "cue_tip_radius": 0.0106045,
+    "cue_length": 1.45,
+    "cue_shaft_radius": 0.00475,
+    "cue_butt_radius": 0.015,
+    "cue_backstroke": 0.18,
+    "cue_clearance": 0.0005,
+    "max_elevation_deg": 20.0,
+    "max_elevated_cue_speed": 2.0,
+    "max_cue_speed": 5.0,
+    "max_tip_offset": 0.65,
+    "max_events": 10000,
+    "max_shot_seconds": 90.0,
+    "surface": {
+      "nap_strength": 0.0,
+      "nap_axis_deg": 90.0,
+      "tilt_x": 0.0,
+      "tilt_y": 0.0,
+      "temperature_c": 20.0,
+      "humidity": 0.5,
+      "temperature_coefficient": 0.0,
+      "humidity_coefficient": 0.0,
+      "kick_probability": 0.0,
+      "kick_friction_scale": 3.0,
+      "integration_dt": 0.002,
+      "seed": 42,
+      "patches": []
+    },
+    "per_ball": [],
+    "backend": "pooltool",
+    "timestep_3d": 0.0005
+  },
+  "uncertainty": {
+    "position_std_m": 0.0004,
+    "aim_std_deg": 0.06,
+    "speed_relative_std": 0.015,
+    "tip_std": 0.008,
+    "friction_relative_std": 0.03,
+    "restitution_std": 0.008,
+    "pocket_geometry_relative_std": 0.015,
+    "difficulty_noise_gain": 1.0,
+    "elevation_std_deg": 0.1,
+    "execution_bias": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "execution_covariance": []
+  },
+  "cases": [
+    {
+      "id": "holdout-00",
+      "tags": [
+        "heldout-random",
+        "reds-1"
+      ],
+      "state": {
+        "balls": [
+          {
+            "id": "yellow",
+            "colour": "yellow",
+            "x": 1.181,
+            "y": 0.737
+          },
+          {
+            "id": "green",
+            "colour": "green",
+            "x": 0.597,
+            "y": 0.737
+          },
+          {
+            "id": "brown",
+            "colour": "brown",
+            "x": 0.889,
+            "y": 0.737
+          },
+          {
+            "id": "blue",
+            "colour": "blue",
+            "x": 0.889,
+            "y": 1.7845
+          },
+          {
+            "id": "pink",
+            "colour": "pink",
+            "x": 0.889,
+            "y": 2.67675
+          },
+          {
+            "id": "black",
+            "colour": "black",
+            "x": 0.889,
+            "y": 3.245
+          },
+          {
+            "id": "red1",
+            "colour": "red",
+            "x": 1.4801622071288554,
+            "y": 1.4121725610600373
+          },
+          {
+            "id": "cue",
+            "colour": "white",
+            "x": 0.15373933424624947,
+            "y": 2.5497329895133953
+          }
+        ],
+        "phase": "red",
+        "player": 0,
+        "scores": [
+          30,
+          32
+        ],
+        "clearance_on": "yellow",
+        "cue_in_hand": false,
+        "break_points": 0,
+        "stroke": 0,
+        "referee_required": null,
+        "free_ball": false,
+        "hand_area": "d",
+        "ruleset": "standard",
+        "winner": null,
+        "result_reason": null,
+        "pending_choices": [],
+        "foul_before": null,
+        "fouler": null,
+        "miss_count": 0,
+        "miss_warned": false,
+        "miss_key": null,
+        "miss_called": false,
+        "opponent_profile": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "learner_seat": null
+      },
+      "probes": [],
+      "source": {
+        "generator": "practice_state",
+        "seed": 20261018,
+        "index": 0,
+        "used_for_threshold_tuning": false
+      }
+    },
+    {
+      "id": "holdout-01",
+      "tags": [
+        "heldout-random",
+        "reds-3"
+      ],
+      "state": {
+        "balls": [
+          {
+            "id": "yellow",
+            "colour": "yellow",
+            "x": 1.181,
+            "y": 0.737
+          },
+          {
+            "id": "green",
+            "colour": "green",
+            "x": 0.597,
+            "y": 0.737
+          },
+          {
+            "id": "brown",
+            "colour": "brown",
+            "x": 0.889,
+            "y": 0.737
+          },
+          {
+            "id": "blue",
+            "colour": "blue",
+            "x": 0.889,
+            "y": 1.7845
+          },
+          {
+            "id": "pink",
+            "colour": "pink",
+            "x": 0.889,
+            "y": 2.67675
+          },
+          {
+            "id": "black",
+            "colour": "black",
+            "x": 0.889,
+            "y": 3.245
+          },
+          {
+            "id": "red1",
+            "colour": "red",
+            "x": 0.028595475072732225,
+            "y": 0.5351768913273651
+          },
+          {
+            "id": "red2",
+            "colour": "red",
+            "x": 1.1514445390451777,
+            "y": 0.21066097795512376
+          },
+          {
+            "id": "red3",
+            "colour": "red",
+            "x": 0.103669695953863,
+            "y": 3.3183773754858663
+          },
+          {
+            "id": "cue",
+            "colour": "white",
+            "x": 1.4704834110688676,
+            "y": 2.5229664629299067
+          }
+        ],
+        "phase": "red",
+        "player": 0,
+        "scores": [
+          31,
+          32
+        ],
+        "clearance_on": "yellow",
+        "cue_in_hand": false,
+        "break_points": 0,
+        "stroke": 0,
+        "referee_required": null,
+        "free_ball": false,
+        "hand_area": "d",
+        "ruleset": "standard",
+        "winner": null,
+        "result_reason": null,
+        "pending_choices": [],
+        "foul_before": null,
+        "fouler": null,
+        "miss_count": 0,
+        "miss_warned": false,
+        "miss_key": null,
+        "miss_called": false,
+        "opponent_profile": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "learner_seat": null
+      },
+      "probes": [],
+      "source": {
+        "generator": "practice_state",
+        "seed": 20261018,
+        "index": 1,
+        "used_for_threshold_tuning": false
+      }
+    },
+    {
+      "id": "holdout-02",
+      "tags": [
+        "heldout-random",
+        "reds-6"
+      ],
+      "state": {
+        "balls": [
+          {
+            "id": "yellow",
+            "colour": "yellow",
+            "x": 1.181,
+            "y": 0.737
+          },
+          {
+            "id": "green",
+            "colour": "green",
+            "x": 0.597,
+            "y": 0.737
+          },
+          {
+            "id": "brown",
+            "colour": "brown",
+            "x": 0.889,
+            "y": 0.737
+          },
+          {
+            "id": "blue",
+            "colour": "blue",
+            "x": 0.889,
+            "y": 1.7845
+          },
+          {
+            "id": "pink",
+            "colour": "pink",
+            "x": 0.889,
+            "y": 2.67675
+          },
+          {
+            "id": "black",
+            "colour": "black",
+            "x": 0.889,
+            "y": 3.245
+          },
+          {
+            "id": "red1",
+            "colour": "red",
+            "x": 1.331348727017812,
+            "y": 2.644681924808302
+          },
+          {
+            "id": "red2",
+            "colour": "red",
+            "x": 0.3747276831712607,
+            "y": 0.23861759534745472
+          },
+          {
+            "id": "red3",
+            "colour": "red",
+            "x": 1.3911477460436583,
+            "y": 0.5935028868479716
+          },
+          {
+            "id": "red4",
+            "colour": "red",
+            "x": 0.20891647397978538,
+            "y": 0.5392299974827779
+          },
+          {
+            "id": "red5",
+            "colour": "red",
+            "x": 0.3254847236735976,
+            "y": 1.4902656693260605
+          },
+          {
+            "id": "red6",
+            "colour": "red",
+            "x": 1.4404813268447227,
+            "y": 1.741750913560467
+          },
+          {
+            "id": "cue",
+            "colour": "white",
+            "x": 1.4267700189661552,
+            "y": 0.9622161023088424
+          }
+        ],
+        "phase": "red",
+        "player": 0,
+        "scores": [
+          32,
+          32
+        ],
+        "clearance_on": "yellow",
+        "cue_in_hand": false,
+        "break_points": 0,
+        "stroke": 0,
+        "referee_required": null,
+        "free_ball": false,
+        "hand_area": "d",
+        "ruleset": "standard",
+        "winner": null,
+        "result_reason": null,
+        "pending_choices": [],
+        "foul_before": null,
+        "fouler": null,
+        "miss_count": 0,
+        "miss_warned": false,
+        "miss_key": null,
+        "miss_called": false,
+        "opponent_profile": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "learner_seat": null
+      },
+      "probes": [],
+      "source": {
+        "generator": "practice_state",
+        "seed": 20261018,
+        "index": 2,
+        "used_for_threshold_tuning": false
+      }
+    },
+    {
+      "id": "holdout-03",
+      "tags": [
+        "heldout-random",
+        "reds-15"
+      ],
+      "state": {
+        "balls": [
+          {
+            "id": "yellow",
+            "colour": "yellow",
+            "x": 1.181,
+            "y": 0.737
+          },
+          {
+            "id": "green",
+            "colour": "green",
+            "x": 0.597,
+            "y": 0.737
+          },
+          {
+            "id": "brown",
+            "colour": "brown",
+            "x": 0.889,
+            "y": 0.737
+          },
+          {
+            "id": "blue",
+            "colour": "blue",
+            "x": 0.889,
+            "y": 1.7845
+          },
+          {
+            "id": "pink",
+            "colour": "pink",
+            "x": 0.889,
+            "y": 2.67675
+          },
+          {
+            "id": "black",
+            "colour": "black",
+            "x": 0.889,
+            "y": 3.245
+          },
+          {
+            "id": "red1",
+            "colour": "red",
+            "x": 0.13499347921435134,
+            "y": 2.4597500050950165
+          },
+          {
+            "id": "red2",
+            "colour": "red",
+            "x": 0.1837419898527241,
+            "y": 1.7507840708844566
+          },
+          {
+            "id": "red3",
+            "colour": "red",
+            "x": 0.9690886380169403,
+            "y": 2.1574337854677705
+          },
+          {
+            "id": "red4",
+            "colour": "red",
+            "x": 1.1371419374721803,
+            "y": 2.1260456614077436
+          },
+          {
+            "id": "red5",
+            "colour": "red",
+            "x": 1.4633335925958961,
+            "y": 1.8185897129133706
+          },
+          {
+            "id": "red6",
+            "colour": "red",
+            "x": 1.302428791289143,
+            "y": 0.5064055198872522
+          },
+          {
+            "id": "red7",
+            "colour": "red",
+            "x": 0.19457433760408505,
+            "y": 3.160403309026441
+          },
+          {
+            "id": "red8",
+            "colour": "red",
+            "x": 0.6579104211005122,
+            "y": 2.2355285197304413
+          },
+          {
+            "id": "red9",
+            "colour": "red",
+            "x": 0.16992907417674413,
+            "y": 1.2425398074295344
+          },
+          {
+            "id": "red10",
+            "colour": "red",
+            "x": 1.2110527643583788,
+            "y": 2.574123325598349
+          },
+          {
+            "id": "red11",
+            "colour": "red",
+            "x": 1.3481815381600863,
+            "y": 1.6840826968238227
+          },
+          {
+            "id": "red12",
+            "colour": "red",
+            "x": 1.6650613983849594,
+            "y": 1.9852596086980385
+          },
+          {
+            "id": "red13",
+            "colour": "red",
+            "x": 1.4415059962806813,
+            "y": 1.919470452808561
+          },
+          {
+            "id": "red14",
+            "colour": "red",
+            "x": 1.3628648069404294,
+            "y": 0.3457161572527664
+          },
+          {
+            "id": "red15",
+            "colour": "red",
+            "x": 0.9807417610398895,
+            "y": 0.9589571244750099
+          },
+          {
+            "id": "cue",
+            "colour": "white",
+            "x": 1.4866871861568676,
+            "y": 2.668791958204986
+          }
+        ],
+        "phase": "red",
+        "player": 0,
+        "scores": [
+          33,
+          32
+        ],
+        "clearance_on": "yellow",
+        "cue_in_hand": false,
+        "break_points": 0,
+        "stroke": 0,
+        "referee_required": null,
+        "free_ball": false,
+        "hand_area": "d",
+        "ruleset": "standard",
+        "winner": null,
+        "result_reason": null,
+        "pending_choices": [],
+        "foul_before": null,
+        "fouler": null,
+        "miss_count": 0,
+        "miss_warned": false,
+        "miss_key": null,
+        "miss_called": false,
+        "opponent_profile": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "learner_seat": null
+      },
+      "probes": [],
+      "source": {
+        "generator": "practice_state",
+        "seed": 20261018,
+        "index": 3,
+        "used_for_threshold_tuning": false
+      }
+    },
+    {
+      "id": "holdout-04",
+      "tags": [
+        "heldout-random",
+        "reds-0"
+      ],
+      "state": {
+        "balls": [
+          {
+            "id": "yellow",
+            "colour": "yellow",
+            "x": 1.181,
+            "y": 0.737
+          },
+          {
+            "id": "green",
+            "colour": "green",
+            "x": 0.597,
+            "y": 0.737
+          },
+          {
+            "id": "brown",
+            "colour": "brown",
+            "x": 0.889,
+            "y": 0.737
+          },
+          {
+            "id": "blue",
+            "colour": "blue",
+            "x": 1.2833867306856184,
+            "y": 0.02685164885534211
+          },
+          {
+            "id": "pink",
+            "colour": "pink",
+            "x": 0.889,
+            "y": 2.67675
+          },
+          {
+            "id": "black",
+            "colour": "black",
+            "x": 0.889,
+            "y": 3.245
+          },
+          {
+            "id": "cue",
+            "colour": "white",
+            "x": 1.2614903308752994,
+            "y": 0.1787237920244409
+          }
+        ],
+        "phase": "clearance",
+        "player": 0,
+        "scores": [
+          30,
+          32
+        ],
+        "clearance_on": "yellow",
+        "cue_in_hand": false,
+        "break_points": 0,
+        "stroke": 0,
+        "referee_required": null,
+        "free_ball": false,
+        "hand_area": "d",
+        "ruleset": "standard",
+        "winner": null,
+        "result_reason": null,
+        "pending_choices": [],
+        "foul_before": null,
+        "fouler": null,
+        "miss_count": 0,
+        "miss_warned": false,
+        "miss_key": null,
+        "miss_called": false,
+        "opponent_profile": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "learner_seat": null
+      },
+      "probes": [],
+      "source": {
+        "generator": "practice_state",
+        "seed": 20261018,
+        "index": 4,
+        "used_for_threshold_tuning": false
+      }
+    },
+    {
+      "id": "holdout-05",
+      "tags": [
+        "heldout-random",
+        "reds-3"
+      ],
+      "state": {
+        "balls": [
+          {
+            "id": "yellow",
+            "colour": "yellow",
+            "x": 1.181,
+            "y": 0.737
+          },
+          {
+            "id": "green",
+            "colour": "green",
+            "x": 0.597,
+            "y": 0.737
+          },
+          {
+            "id": "brown",
+            "colour": "brown",
+            "x": 0.889,
+            "y": 0.737
+          },
+          {
+            "id": "blue",
+            "colour": "blue",
+            "x": 0.889,
+            "y": 1.7845
+          },
+          {
+            "id": "pink",
+            "colour": "pink",
+            "x": 0.889,
+            "y": 2.67675
+          },
+          {
+            "id": "black",
+            "colour": "black",
+            "x": 0.889,
+            "y": 3.245
+          },
+          {
+            "id": "red1",
+            "colour": "red",
+            "x": 0.9971106026929563,
+            "y": 2.4850455439095493
+          },
+          {
+            "id": "red2",
+            "colour": "red",
+            "x": 0.3103987720704907,
+            "y": 0.8579887798405632
+          },
+          {
+            "id": "red3",
+            "colour": "red",
+            "x": 1.0943122698865817,
+            "y": 1.3629302320013361
+          },
+          {
+            "id": "cue",
+            "colour": "white",
+            "x": 0.24801323867809968,
+            "y": 0.497424994778365
+          }
+        ],
+        "phase": "red",
+        "player": 0,
+        "scores": [
+          31,
+          32
+        ],
+        "clearance_on": "yellow",
+        "cue_in_hand": false,
+        "break_points": 0,
+        "stroke": 0,
+        "referee_required": null,
+        "free_ball": false,
+        "hand_area": "d",
+        "ruleset": "standard",
+        "winner": null,
+        "result_reason": null,
+        "pending_choices": [],
+        "foul_before": null,
+        "fouler": null,
+        "miss_count": 0,
+        "miss_warned": false,
+        "miss_key": null,
+        "miss_called": false,
+        "opponent_profile": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "learner_seat": null
+      },
+      "probes": [],
+      "source": {
+        "generator": "practice_state",
+        "seed": 20261018,
+        "index": 5,
+        "used_for_threshold_tuning": false
+      }
+    },
+    {
+      "id": "holdout-06",
+      "tags": [
+        "heldout-random",
+        "reds-6"
+      ],
+      "state": {
+        "balls": [
+          {
+            "id": "yellow",
+            "colour": "yellow",
+            "x": 1.181,
+            "y": 0.737
+          },
+          {
+            "id": "green",
+            "colour": "green",
+            "x": 0.597,
+            "y": 0.737
+          },
+          {
+            "id": "brown",
+            "colour": "brown",
+            "x": 0.889,
+            "y": 0.737
+          },
+          {
+            "id": "blue",
+            "colour": "blue",
+            "x": 0.889,
+            "y": 1.7845
+          },
+          {
+            "id": "pink",
+            "colour": "pink",
+            "x": 0.889,
+            "y": 2.67675
+          },
+          {
+            "id": "black",
+            "colour": "black",
+            "x": 0.889,
+            "y": 3.245
+          },
+          {
+            "id": "red1",
+            "colour": "red",
+            "x": 1.4262931280902644,
+            "y": 1.7283479262131247
+          },
+          {
+            "id": "red2",
+            "colour": "red",
+            "x": 1.2640517181144661,
+            "y": 3.138743250836573
+          },
+          {
+            "id": "red3",
+            "colour": "red",
+            "x": 0.5137724839986798,
+            "y": 3.3368584891933635
+          },
+          {
+            "id": "red4",
+            "colour": "red",
+            "x": 0.9618783944962462,
+            "y": 2.737520227022351
+          },
+          {
+            "id": "red5",
+            "colour": "red",
+            "x": 0.3062429253883935,
+            "y": 1.6127277598884313
+          },
+          {
+            "id": "red6",
+            "colour": "red",
+            "x": 1.6711179067459392,
+            "y": 2.726297590687867
+          },
+          {
+            "id": "cue",
+            "colour": "white",
+            "x": 1.3698513809859933,
+            "y": 3.4002447420883772
+          }
+        ],
+        "phase": "red",
+        "player": 0,
+        "scores": [
+          32,
+          32
+        ],
+        "clearance_on": "yellow",
+        "cue_in_hand": true,
+        "break_points": 0,
+        "stroke": 0,
+        "referee_required": null,
+        "free_ball": false,
+        "hand_area": "d",
+        "ruleset": "standard",
+        "winner": null,
+        "result_reason": null,
+        "pending_choices": [],
+        "foul_before": null,
+        "fouler": null,
+        "miss_count": 0,
+        "miss_warned": false,
+        "miss_key": null,
+        "miss_called": false,
+        "opponent_profile": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "learner_seat": null
+      },
+      "probes": [],
+      "source": {
+        "generator": "practice_state",
+        "seed": 20261018,
+        "index": 6,
+        "used_for_threshold_tuning": false
+      }
+    },
+    {
+      "id": "holdout-07",
+      "tags": [
+        "heldout-random",
+        "reds-15"
+      ],
+      "state": {
+        "balls": [
+          {
+            "id": "yellow",
+            "colour": "yellow",
+            "x": 1.181,
+            "y": 0.737
+          },
+          {
+            "id": "green",
+            "colour": "green",
+            "x": 0.597,
+            "y": 0.737
+          },
+          {
+            "id": "brown",
+            "colour": "brown",
+            "x": 0.889,
+            "y": 0.737
+          },
+          {
+            "id": "blue",
+            "colour": "blue",
+            "x": 0.24912627636252957,
+            "y": 3.4219139664890945
+          },
+          {
+            "id": "pink",
+            "colour": "pink",
+            "x": 0.889,
+            "y": 2.67675
+          },
+          {
+            "id": "black",
+            "colour": "black",
+            "x": 0.889,
+            "y": 3.245
+          },
+          {
+            "id": "red1",
+            "colour": "red",
+            "x": 0.7229037865294752,
+            "y": 2.4618702088050806
+          },
+          {
+            "id": "red2",
+            "colour": "red",
+            "x": 1.2193582396969351,
+            "y": 1.7615130222648994
+          },
+          {
+            "id": "red3",
+            "colour": "red",
+            "x": 1.380690074990588,
+            "y": 1.610771363444464
+          },
+          {
+            "id": "red4",
+            "colour": "red",
+            "x": 1.6548501017822352,
+            "y": 0.706154191374524
+          },
+          {
+            "id": "red5",
+            "colour": "red",
+            "x": 1.5281391204798818,
+            "y": 1.0681674672729307
+          },
+          {
+            "id": "red6",
+            "colour": "red",
+            "x": 1.2605113166716166,
+            "y": 0.9124814722165403
+          },
+          {
+            "id": "red7",
+            "colour": "red",
+            "x": 1.6663313070504862,
+            "y": 2.567039312063817
+          },
+          {
+            "id": "red8",
+            "colour": "red",
+            "x": 1.2916818622233368,
+            "y": 2.173115358126049
+          },
+          {
+            "id": "red9",
+            "colour": "red",
+            "x": 0.5985503273395145,
+            "y": 0.33246490964835235
+          },
+          {
+            "id": "red10",
+            "colour": "red",
+            "x": 1.5030154409354515,
+            "y": 3.210354512769538
+          },
+          {
+            "id": "red11",
+            "colour": "red",
+            "x": 0.3123100390422382,
+            "y": 0.36100542783955597
+          },
+          {
+            "id": "red12",
+            "colour": "red",
+            "x": 0.5702111974346143,
+            "y": 1.9322968260744613
+          },
+          {
+            "id": "red13",
+            "colour": "red",
+            "x": 1.6749174154589836,
+            "y": 1.7198785339322982
+          },
+          {
+            "id": "red14",
+            "colour": "red",
+            "x": 1.403319752072261,
+            "y": 3.0528921273570586
+          },
+          {
+            "id": "red15",
+            "colour": "red",
+            "x": 1.4186295711204377,
+            "y": 1.5545189131037516
+          },
+          {
+            "id": "cue",
+            "colour": "white",
+            "x": 0.294763453183411,
+            "y": 3.3294366205091848
+          }
+        ],
+        "phase": "red",
+        "player": 0,
+        "scores": [
+          33,
+          32
+        ],
+        "clearance_on": "yellow",
+        "cue_in_hand": false,
+        "break_points": 0,
+        "stroke": 0,
+        "referee_required": null,
+        "free_ball": false,
+        "hand_area": "d",
+        "ruleset": "standard",
+        "winner": null,
+        "result_reason": null,
+        "pending_choices": [],
+        "foul_before": null,
+        "fouler": null,
+        "miss_count": 0,
+        "miss_warned": false,
+        "miss_key": null,
+        "miss_called": false,
+        "opponent_profile": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "learner_seat": null
+      },
+      "probes": [],
+      "source": {
+        "generator": "practice_state",
+        "seed": 20261018,
+        "index": 7,
+        "used_for_threshold_tuning": false
+      }
+    }
+  ],
+  "skipped_records": [],
+  "limitations": [
+    "Artificial decision-state suite, not a match-win benchmark.",
+    "Setup tags do not assert physical pot or escape success.",
+    "No decision state reconstructed from incomplete frame logs."
+  ]
+}

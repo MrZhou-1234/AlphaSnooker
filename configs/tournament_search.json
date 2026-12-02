@@ -1,0 +1,15 @@
+{
+  "search": {
+    "max_candidates": 96,
+    "cem_iterations": 3,
+    "population": 48,
+    "elites": 8,
+    "robust_top_k": 6,
+    "robust_samples": 32,
+    "response_candidates": 16,
+    "response_depth": 2,
+    "tree_simulations": 64,
+    "tree_depth": 4,
+    "learned_value_weight": 6.0
+  }
+}

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Snooker AI · 训练观察台</title><link rel="stylesheet" href="/monitor.css"></head>
+<body><main>
+<header><div><span class="eyebrow">SNOOKER AI / TRAINING ROOM</span><h1>训练观察台 <span id="runName"></span></h1></div><span id="connection" class="badge">正在连接</span></header>
+<section class="metrics"><article><label>更新 / 采样杆数</label><strong id="updates">—</strong></article><article><label>本批犯规率</label><strong id="foulRate">—</strong></article><article><label>本批完成球局</label><strong id="frames">—</strong></article><article><label>本批预知犯规选杆</label><strong id="nominalFouls">—</strong></article></section>
+<div class="layout"><section class="table-panel">
+<div class="toolbar"><label>采样进程 <select id="actor"><option>等待采样进程</option></select></label><span id="positionLabel">等待第一杆</span><span id="phase" class="badge">等待</span></div>
+<canvas id="table" width="1080" height="610" aria-label="台球桌及理想与实际路径"></canvas>
+<div class="legend"><span class="ideal">蓝色虚线 · 出杆前理想路径</span><span class="actual">橙色实线 · 实际执行仿真</span></div>
+<div class="controls"><button id="previous">上一杆</button><button id="play" class="primary">暂停</button><button id="next">下一杆</button><button id="latest">跳到最新</button><label>杆号 <input id="shotNumber" type="number" min="1" value="1"></label><button id="go">前往</button><label>速度 <select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></label></div>
+<input id="seek" type="range" min="0" max="1000" value="0" aria-label="实际路径播放进度">
+<p id="notice" class="muted">等待训练记录。提交时加入 --record-shots，即可保存每一杆的两套轨迹。</p>
+</section><aside>
+<section class="card"><span class="eyebrow">CURRENT STROKE</span><h2 id="shotTitle">等待球局</h2><div id="score" class="score">— : —</div><p id="situation" class="muted">理想路径先展示，再播放实际轨迹。</p><dl id="shotDetails"></dl></section>
+<section class="card"><h2>本杆结果</h2><p id="result">等待执行结果</p><p id="contacts" class="muted"></p><p id="support" class="muted"></p></section>
+<section class="card"><h2>本批犯规分类</h2><div id="breakdown" class="breakdown">等待更新指标</div></section>
+</aside></div>
+<footer>浏览器可暂停、逐杆回看；训练持续运行。每一杆均存档，播放落后时可点击“跳到最新”。实际路径来自独立执行仿真。</footer>
+</main><script src="/monitor.js"></script></body></html>

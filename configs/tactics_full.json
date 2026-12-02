@@ -1,0 +1,13 @@
+{
+  "search": {
+    "skill_budget": 24,
+    "tactical_trials": 4,
+    "tactical_top_k": 2,
+    "reply_probe_budget": 6,
+    "continuation_top_k": 4,
+    "continuation_candidates": 4,
+    "continuation_depth": 2,
+    "continuation_width": 2,
+    "tree_simulations": 0
+  }
+}
