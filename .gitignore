@@ -23,6 +23,20 @@ models/
 /ratings/
 research/
 backups/
+# Keep working annotation sets, exported scores and held-out experiments local.
+/datasets/
+manual_shots.jsonl
+manual_shots_edited*.jsonl
+snooker-15red-*.jsonl
+/benchmarks/annotation_safety_*/
+/benchmarks/defense_rerank_*/
+/benchmarks/indirect_safety_*/
+/benchmarks/match_guard_*/
+/benchmarks/paired_safety_*/
+/docs/annotation-first-pass-*.md
+/docs/annotation_safety_*.md
+/docs/blind-defense-*.md
+/scripts/annotation_safety_audit.sbatch
 *.pt
 *.pth
 *.onnx

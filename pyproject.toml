@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "snooker-ai"
-version = "0.3.0"
+version = "7.0.0"
 description = "Physics-search snooker planning and remote self-play reinforcement learning"
 readme = "README.md"
 license = "PolyForm-Noncommercial-1.0.0"

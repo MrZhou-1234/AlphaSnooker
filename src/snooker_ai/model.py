@@ -21,7 +21,10 @@ class TableConfig:
     side_pocket_width: float = 0.087
     corner_pocket_depth: float = 0.036
     side_pocket_depth: float = 0.02413
-    corner_pocket_radius: float = 0.1016
+    # pooltool tests the BALL CENTRE against this circle. Use half the
+    # nominal 83 mm mouth as a starting estimate, independent of jaw curvature.
+    # The previous 101.6 mm capture circle extended 65.6 mm onto the bed.
+    corner_pocket_radius: float = 0.0415
     side_pocket_radius: float = 0.042672
     corner_jaw_radius: float = 0.1016
     side_jaw_radius: float = 0.0635
@@ -316,6 +319,8 @@ class SearchConfig:
     continuation_depth: int = 2
     continuation_width: int = 2
     reply_probe_budget: int = 6
+    # Optional end-of-slate defensive review, including independent confirmation.
+    safety_review_budget: int = 0
     cushion_rest_seeds: bool = False
     fixed_match_layout: bool = False
     escape_risk_screen: bool = False
@@ -328,6 +333,10 @@ class SearchConfig:
     in_hand_confirm_top_k: int = 3
     in_hand_confirm_samples: int = 128
     shot_feedback_budget: int = 12
+    shot_proposal_checkpoint: str | None = None
+    shot_proposal_budget: int = 8
+    physics_call_budget: int = 0
+    physics_stage_limits: dict[str, int] = field(default_factory=dict)
     escape_refine_budget: int = 16
     escape_assess_top_k: int = 3
     escape_assess_samples: int = 8
@@ -347,6 +356,8 @@ class SearchConfig:
                 or self.escape_polish_samples < 1 or not math.isfinite(self.escape_exposure_weight)
                 or self.escape_exposure_weight < 0):
             raise ValueError("Invalid placement/feedback/escape budget")
+        if type(self.safety_review_budget) is not int or not 0 <= self.safety_review_budget <= 128:
+            raise ValueError("Safety review budget must be an integer from 0 to 128")
         for name in ('escape_reference_one','escape_reference_two','escape_reference_multi'):
             values=tuple(getattr(self,name));object.__setattr__(self,name,values)
             if len(values)!=3 or any(not math.isfinite(v) or not 0<=v<=1 for v in values) or tuple(sorted(values))!=values:
@@ -371,6 +382,11 @@ class SearchConfig:
             raise ValueError("Escape execution screen budgets must be positive")
         if self.difficulty_calibration_path is not None and not isinstance(self.difficulty_calibration_path, str):
             raise ValueError("Difficulty calibration path must be a string or null")
+        if (self.shot_proposal_checkpoint is not None
+                and (not isinstance(self.shot_proposal_checkpoint, str) or not self.shot_proposal_checkpoint.strip())):
+            raise ValueError("Shot proposal checkpoint must be a nonempty path or null")
+        if type(self.shot_proposal_budget) is not int or not 0 <= self.shot_proposal_budget <= 32:
+            raise ValueError("Shot proposal budget must be an integer between 0 and 32")
         if self.elites > self.population or not 0 <= self.lower_tail_weight <= 1:
             raise ValueError("Invalid elite count / lower-tail weight")
         if (self.skill_budget < 0 or self.tactical_trials < 0 or self.tactical_top_k < 0

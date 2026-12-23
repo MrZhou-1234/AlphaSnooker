@@ -15,6 +15,7 @@ from .shot_quality import (
     CORNER_SAMPLES,
     CORNER_TEST_LIMIT,
     PLANNING_VERSION,
+    corner_entry,
     corner_rejection_reasons,
     corner_routes,
     potted_routes,
@@ -201,6 +202,23 @@ def screen_candidate_quality(planner, state, candidates, *, noise=True, recover=
                              "pocket_id": candidate.shot.pocket_id, "reasons": reasons})
         else:
             accepted.append(candidate)
+
+    # Compare only accepted, legal pots of the same ball into the same corner.
+    # A rejected direct attempt must never displace the only usable shot.
+    entries = {id(c): corner_entry(c.shot.target_id, c.tactics.get("nominal_route", {}))
+               for c in accepted if c.transition.points and not c.transition.foul_points}
+    clean = {entry[0] for entry in entries.values() if entry and not entry[1]}
+    if clean:
+        keep = []
+        for candidate in accepted:
+            entry = entries.get(id(candidate))
+            if entry and entry[1] and entry[0] in clean:
+                reasons = ["direct_corner_entry_available"]
+                candidate.tactics.setdefault("quality_screen", {}).update(eligible=False, reasons=reasons)
+                rejected.append({"target_id": entry[0][0], "pocket_id": entry[0][1], "reasons": reasons})
+            else:
+                keep.append(candidate)
+        accepted = keep
 
     # A failed attack remains only as a last-resort legal contact when there is
     # no intentional legal alternative. Its intent and miss flag stay explicit.

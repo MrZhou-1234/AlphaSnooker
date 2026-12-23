@@ -35,6 +35,45 @@ def path_clear(state, a, b, ignored, radius):
     )
 
 
+@lru_cache(maxsize=32768)
+def _corner_aim(x, y, pocket_id, table, radius):
+    """Bisect the angular window between the two ball-centre tangents.
+
+    Reflect each corner into the lower left. The jaw offsets follow pooltool's
+    pocket layout, without loading the simulator for geometry-only queries.
+    A closed window gives a best-effort seed, never a guaranteed pot.
+    """
+    left, bottom = pocket_id[0] == "l", pocket_id[1] == "b"
+    x, y = x if left else table.width-x, y if bottom else table.length-y
+    depth = table.corner_pocket_depth / math.sqrt(2)
+    dx, dy = -depth-x, -depth-y
+    distance = math.hypot(dx, dy)
+    if distance <= table.corner_pocket_radius:
+        return table.pockets[pocket_id]
+    jaw = table.corner_jaw_radius
+    offset = table.corner_pocket_width / math.sqrt(2) + jaw / math.tan(
+        math.radians((135 + table.corner_pocket_angle) / 2))
+
+    def tangent(jx, jy, side):
+        u, v = jx-x, jy-y
+        bearing = math.atan2(dx*v-dy*u, dx*u+dy*v)
+        return bearing + side * math.asin(min(1, (jaw+radius)/max(1e-12, math.hypot(u, v))))
+
+    half = math.asin(table.corner_pocket_radius / distance)
+    lo = max(-half, tangent(-jaw, offset, 1))
+    hi = min(half, tangent(offset, -jaw, -1))
+    delta = max(-half, min(half, (lo+hi)/2))
+    c, s = math.cos(delta), math.sin(delta)
+    ax, ay = x + dx*c-dy*s, y + dx*s+dy*c
+    return ax if left else table.width-ax, ay if bottom else table.length-ay
+
+
+def direct_aim_point(target_xy, pocket_id, table, radius):
+    if pocket_id in ("lc", "rc"):
+        return np.asarray(table.pockets[pocket_id])
+    return np.asarray(_corner_aim(*target_xy, pocket_id, table, radius))
+
+
 def effective_pocket_width(target_xy, pocket_id, table, radius):
     pocket = np.asarray(table.pockets[pocket_id])
     if pocket_id in {"lc", "rc"}:
@@ -58,7 +97,7 @@ def option_tolerance(cut, dc, do, width, radius):
 @lru_cache(maxsize=32768)
 def cueing_for_route(state, target_id, pocket, table, physics):
     target = state.by_id[target_id]
-    direction = unit(np.asarray(table.pockets[pocket]) - target.xy)
+    direction = unit(direct_aim_point(target.xy, pocket, table, physics.radius) - target.xy)
     ghost = target.xy - 2 * physics.radius * direction
     probe = make_executable(
         state, Shot(angle(ghost - state.cue.xy), 0.6, target_id=target_id), table, physics
@@ -79,7 +118,7 @@ def pot_options(state, table, physics):
             width = effective_pocket_width(target.xy, pocket, table, r)
             if width <= 0:
                 continue
-            p = np.array(xy)
+            p = direct_aim_point(target.xy, pocket, table, r)
             direction = unit(p - target.xy)
             ghost = target.xy - 2 * r * direction
             if not ball_position_allowed(ghost, table, r):
@@ -185,7 +224,7 @@ def _proposals_one(state, table, physics):
             # line. CEM then refines each angle/force/spin family physically.
             width = effective_pocket_width(state.by_id[target_id].xy, pocket, table, p.radius)
             for offset in (-0.22, 0.22):
-                destination = np.asarray(table.pockets[pocket])
+                destination = direct_aim_point(state.by_id[target_id].xy, pocket, table, p.radius)
                 direction = unit(destination - state.by_id[target_id].xy)
                 destination = destination + offset * width * np.array((-direction[1], direction[0]))
                 adjusted = state.by_id[target_id].xy - 2 * p.radius * unit(
@@ -329,7 +368,7 @@ def generate_candidates(state, table, physics, limit=96, *, placement_limit=12):
         for row in placement_options(state,table,physics,placement_limit)[:4]:
             if not row.get('direct_corridors_clear'):continue
             xy=row['cue_position'];identity=row['target_id'];pocket_id=row['pocket_id']
-            direction=unit(np.asarray(table.pockets[pocket_id])-state.by_id[identity].xy)
+            direction=unit(direct_aim_point(state.by_id[identity].xy,pocket_id,table,physics.radius)-state.by_id[identity].xy)
             contact=state.by_id[identity].xy-2*physics.radius*direction
             speed=attack_speed_seed(physics,row['cue_distance_m'],row['object_distance_m'],row['cut_cos'])
             top=tip_seed(row['cue_distance_m'],speed,physics,0.)

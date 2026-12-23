@@ -30,6 +30,7 @@ TACTICAL_FIELDS = (
     "continuation_depth",
     "continuation_width",
     "reply_probe_budget",
+    "safety_review_budget",
     "continuation_top_k",
     "continuation_candidates",
     "cushion_rest_seeds",

@@ -18,7 +18,7 @@ export class TableScene {
     this.tableGroup=new THREE.Group();this.scene.add(this.tableGroup);this.ballGroup=new THREE.Group();this.scene.add(this.ballGroup);
     this.idealGroup=new THREE.Group();this.actualGroup=new THREE.Group();this.scene.add(this.idealGroup,this.actualGroup);this.cueGroup=new THREE.Group();this.scene.add(this.cueGroup);this.guideGroup=new THREE.Group();this.scene.add(this.guideGroup);this.placement={enabled:false,locked:true};this.aiming=false;
     this.room();this.cameraPreset('broadcast');new ResizeObserver(()=>this.resize()).observe(host);this.resize();this.bind();
-    this.keys=new Set();this.walkAngle=-Math.PI/2;this.crouch=false;
+    this.keys=new Set();this.walkAngle=-Math.PI/2;this.walkYaw=0;this.walkLook=null;this.crouch=false;
     window.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||document.querySelector('dialog[open]'))return;if(['a','d','x'].includes(e.key.toLowerCase())){e.preventDefault();if(e.key.toLowerCase()==='x'&&!e.repeat){if(this.view!=='walk')this.cameraPreset('walk');this.crouch=!this.crouch;this.walkUpdate();}else if(e.key.toLowerCase()!=='x'){if(!this.aiming&&this.view!=='walk')this.cameraPreset('walk');this.keys.add(e.key.toLowerCase());}}});window.addEventListener('keyup',e=>this.keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>this.keys.clear());
     this.lastTime=performance.now();this.tick=null;this.renderer.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.1,(now-this.lastTime)/1000);if(this.keys.has('a')||this.keys.has('d')){const sign=(this.keys.has('d')?1:0)-(this.keys.has('a')?1:0);if(this.aiming)this.onRotate?.(-sign*dt*(this.keys.has('shift')?1:6));else if(this.view==='walk'){this.walkAngle+=sign*dt*.65;this.walkUpdate();}}this.tick?.(dt);this.lastTime=now;this.controls.update();this.renderer.render(this.scene,this.camera);});
   }
@@ -91,8 +91,37 @@ export class TableScene {
   aimCamera(state,shot){const cue=state.balls.find(b=>b.id==='cue'),xy=shot.cue_position||[cue.x,cue.y],p=this.world(...xy),a=shot.phi_deg*Math.PI/180,forward=this.direction(Math.cos(a),Math.sin(a));this.camera.position.set(p.x-forward.x*1.25,.22,p.z-forward.z*1.25);this.controls.target.set(p.x+forward.x*1.2,.035,p.z+forward.z*1.2);this.controls.update();}
   enterAim(state,shot){this.aiming=true;this.cameraPreset('cue',state,shot);}
   leaveAim(){this.aiming=false;this.keys.clear();this.cameraPreset('walk');}
-  cameraPreset(name,state=null,shot=null){this.view=name;for(const obj of this.overhead||[])obj.visible=name!=='top';this.camera=name==='top'?this.ortho:this.perspective;this.controls.object=this.camera;this.controls.enableRotate=name!=='top'&&name!=='walk'&&name!=='cue';if(name!=='cue')this.aiming=false;if(name==='top'){this.camera.up.set(-1,0,0);this.camera.position.set(0,6,0);this.controls.target.set(0,0,0);}else if(name==='walk'){this.walkUpdate();}else if(name==='cue'&&state&&shot){this.aiming=true;this.aimCamera(state,shot);}else{this.camera.position.set(2.5,2.8,3.7);this.controls.target.set(0,0,-.05);}this.resize();this.controls.update();}
-  walkUpdate(){const w=this.table?.width||1.778,l=this.table?.length||3.569;this.camera.position.set(Math.cos(this.walkAngle)*(w/2+1.0),this.crouch?.085:1.12,-Math.sin(this.walkAngle)*(l/2+1.0));this.controls.target.set(0,this.crouch?.035:.025,0);this.controls.minPolarAngle=0;this.controls.maxPolarAngle=Math.PI*.5;this.controls.update();}
+  cameraPreset(name,state=null,shot=null){
+    if(name!==this.view){
+      this.walkYaw=0;
+      if(this.walkLook)this.pointerStart=null;
+      this.walkLook=null;
+    }
+    this.view=name;
+    for(const obj of this.overhead||[])obj.visible=name!=='top';
+    this.camera=name==='top'?this.ortho:this.perspective;
+    this.controls.object=this.camera;
+    this.controls.enableRotate=name!=='top'&&name!=='walk'&&name!=='cue';
+    if(name!=='cue')this.aiming=false;
+    if(name==='top'){
+      this.camera.up.set(-1,0,0);this.camera.position.set(0,6,0);this.controls.target.set(0,0,0);
+    }else if(name==='walk'){
+      this.walkUpdate();
+    }else if(name==='cue'&&state&&shot){
+      this.aiming=true;this.aimCamera(state,shot);
+    }else{
+      this.camera.position.set(2.5,2.8,3.7);this.controls.target.set(0,0,-.05);
+    }
+    this.resize();this.controls.update();
+  }
+  walkUpdate(){
+    const width=this.table?.width||1.778,length=this.table?.length||3.569;
+    const x=Math.cos(this.walkAngle)*(width/2+1),z=-Math.sin(this.walkAngle)*(length/2+1);
+    this.camera.position.set(x,this.crouch?.085:1.12,z);
+    const c=Math.cos(this.walkYaw),s=Math.sin(this.walkYaw);
+    this.controls.target.set(x-x*c+z*s,this.crouch?.035:.025,z-x*s-z*c);
+    this.controls.minPolarAngle=0;this.controls.maxPolarAngle=Math.PI*.5;this.controls.update();
+  }
   setViewZoom(value){this.perspective.zoom=this.ortho.zoom=value;this.perspective.updateProjectionMatrix();this.ortho.updateProjectionMatrix();}
   resize(){const w=this.host.clientWidth,h=this.host.clientHeight,aspect=w/h;this.renderer.setSize(w,h);this.perspective.aspect=aspect;this.perspective.updateProjectionMatrix();const extent=Math.max(1.35,2.1/aspect);this.ortho.left=-extent*aspect;this.ortho.right=extent*aspect;this.ortho.top=extent;this.ortho.bottom=-extent;this.ortho.updateProjectionMatrix();}
   intersection(event){const rect=this.renderer.domElement.getBoundingClientRect();const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1),this.camera);const hit=new THREE.Vector3();if(!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),hit)||!this.table)return null;return {xy:tableFromWorld(this.table,hit.x,hit.z),ray};}
@@ -105,6 +134,11 @@ export class TableScene {
     const resetPointer = () => { this.pointerStart = null; this.dragId = null; };
     el.addEventListener('contextmenu', event => event.preventDefault());
     el.addEventListener('pointerdown', event => {
+      if (this.view==='walk' && event.pointerType==='mouse'
+          && (event.button===2 || (event.button===0 && !this.edit))) {
+        this.walkLook={id:event.pointerId,x:event.clientX,y:event.clientY,yaw:this.walkYaw,dragging:false};
+        el.setPointerCapture(event.pointerId);
+      }
       if (event.button !== 0) return;
       const hit = this.intersection(event);
       if (!hit) return;
@@ -115,6 +149,16 @@ export class TableScene {
       }
     });
     el.addEventListener('pointermove', event => {
+      const look=this.walkLook;
+      if(look?.id===event.pointerId){
+        const dx=event.clientX-look.x,dy=event.clientY-look.y;
+        if(look.dragging||Math.hypot(dx,dy)>=6){
+          look.dragging=true;
+          this.walkYaw=THREE.MathUtils.clamp(look.yaw+dx*.005,-Math.PI/2,Math.PI/2);
+          this.walkUpdate();
+          return;
+        }
+      }
       const hit = this.intersection(event);
       if (!hit) return;
       if (this.placement.enabled && !this.placement.locked) {
@@ -127,6 +171,11 @@ export class TableScene {
       }
     });
     el.addEventListener('pointerup', event => {
+      if(this.walkLook?.id===event.pointerId){
+        const {dragging}=this.walkLook;
+        this.walkLook=null;
+        if(dragging){resetPointer();return;}
+      }
       if (event.button !== 0) return;
       const hit = this.intersection(event), id = this.dragId, click = clicked(event);
       resetPointer();
@@ -145,8 +194,14 @@ export class TableScene {
       else if (click) this.onAim(hit.xy);
     });
     el.addEventListener('pointercancel', () => {
+      this.walkLook=null;
       if (this.dragId && this.inputState) this.setBalls(this.inputState);
       resetPointer();
+    });
+    el.addEventListener('lostpointercapture', event => {
+      if(this.walkLook?.id===event.pointerId){
+        this.walkLook=null;resetPointer();
+      }
     });
   }
 }

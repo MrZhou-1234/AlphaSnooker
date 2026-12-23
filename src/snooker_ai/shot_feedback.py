@@ -219,12 +219,68 @@ def diagnose_shot(state, shot, outcome, table, physics):
     return result
 
 
+def direct_corner_correction(state, shot, outcome, table, physics):
+    """Rotate the observed contact normal to offset object-ball throw.
+
+    The result is a search seed only. Keep the speed, spin and placement and
+    resimulate before accepting it. Do not straighten designed banks or kicks.
+    """
+    if (shot.pocket_id not in ("lb", "rb", "lt", "rt") or shot.intent not in ("attack", "bank")
+            or shot.technique == "two_way" or shot.target_id not in state.by_id):
+        return None
+    from .geometry import direct_aim_point
+    from .route_quality import route_diagnostics
+
+    route = route_diagnostics(outcome, shot.target_id)
+    if (route["cue_cushion_before_first_ball"]
+            or (route["target_rail_before_pot"] and not route["same_side_cushion_before_corner_pot"])
+            or (route["target_potted"] and not route["target_cushion_before_pot"])
+            or (not route["target_potted"] and shot.intent == "bank")):
+        return None
+    hit = next((e for e in outcome.events if "ball_ball" in str(e.get("type", ""))
+                and "cue" in e.get("ids", ())), {})
+    balls = hit.get("balls", {})
+    contact = balls.get("cue", {}).get("position_m")
+    launch = balls.get(shot.target_id, {}).get("velocity_after_mps")
+    if contact is None or launch is None or math.hypot(*launch[:2]) < 1e-6:
+        return None
+    target = state.by_id[shot.target_id].xy
+    aim = direct_aim_point(target, shot.pocket_id, table, physics.radius)
+    dx, dy = aim - target
+    vx, vy = launch[:2]
+    delta = math.atan2(vx*dy-vy*dx, vx*dx+vy*dy)
+    if abs(delta) > math.radians(12):
+        return None
+    x, y = np.asarray(contact[:2])-target
+    c, s = math.cos(delta), math.sin(delta)
+    corrected = target + (c*x-s*y, s*x+c*y)
+    origin = np.asarray(shot.cue_position if shot.cue_position is not None else state.cue.xy)
+    ax, ay = contact[:2]-origin
+    bx, by = corrected-origin
+    offset = math.degrees(math.atan2(ax*by-ay*bx, ax*bx+ay*by))
+    if not .0001 < abs(offset) <= 2:
+        return None
+    return replace(shot, intent="attack", phi_deg=(shot.phi_deg+offset) % 360)
+
+
+def verified_direct_pot(candidate, pocket_id):
+    if candidate is None or not candidate.transition.points or candidate.transition.foul_points:
+        return False
+    route = candidate.tactics["nominal_route"]
+    return (route["target_pocket_id"] == pocket_id and not route["target_cushion_before_pot"]
+            and not route["cue_cushion_before_first_ball"])
+
+
 def attack_corrections(state, parent, table, physics):
     feedback = parent.tactics.get("shot_feedback") or diagnose_shot(
         state, parent.shot, parent.outcome, table, physics
     )
     kind = feedback["kind"]
     shot = parent.shot
+    if kind in ("potted", "object_aim_error", "combined_short_and_aim", "pocket_jaw_or_lip"):
+        correction = direct_corner_correction(state, shot, parent.outcome, table, physics)
+        if correction is not None:
+            yield correction
     if not shot.pocket_id or kind in ("potted", "legal_contact", "wrong_first_contact", "unknown"):
         return
     if kind in ("cue_underhit", "object_underhit", "combined_short_and_aim"):
@@ -284,8 +340,13 @@ def refine_attacks(planner, state, candidates, goal=None):
     for c in sorted(candidates, key=lambda c: c.value, reverse=True):
         f = getattr(c, "tactics", {}).get("shot_feedback", {})
         key = (c.shot.target_id, c.shot.pocket_id, c.shot.cue_position, f.get("kind"))
-        if not c.shot.pocket_id or f.get("kind") in ("potted", "legal_contact", "unknown", None):
+        if not c.shot.pocket_id or f.get("kind") in ("legal_contact", "unknown", None):
             continue
+        if f["kind"] == "potted":
+            from .shot_quality import corner_entry
+            entry = corner_entry(c.shot.target_id, c.tactics.get("nominal_route", {}))
+            if not entry or not entry[1]:
+                continue
         if key not in seen_families:
             parents.append(c)
             seen_families.add(key)

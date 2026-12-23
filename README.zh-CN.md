@@ -10,7 +10,8 @@ AlphaSnooker 是一个实验性斯诺克 AI。项目使用 pooltool 进行击球
 
 ## 项目状态
 
-- 当前发布的源码使用 v6 防守规划器（`shared_shot_quality_v6_reply_safety`）。
+- **v7.0.0** 使用 `shared_shot_quality_v7_corner_entry` 规划器。进攻优先尝试直接进底袋，筛除高风险的先撞库入袋路线。防守会试算对手能否上手得分。袋口参数仍需实桌验证。
+- 支持按球形回放并评分、标注母球期望落点范围。可另行训练一个网络提出新杆法，再由规划器进行物理复核。随包未附提议器权重。
 - `checkpoints/` 随附两份冠军模型的推理权重。完整训练检查点、经验回放和训练日志单独保存。
 - `tools/` 内的两局示例可以直接回放，无需载入模型。
 - 训练和评测脚本是参考实现。复现完整实验需要较多 CPU 和 GPU 资源。
@@ -67,6 +68,14 @@ python -m snooker_ai.game
 
 在浏览器打开终端显示的本地地址。Windows 用户也可以双击项目根目录的 [`start.cmd`](start.cmd)。
 
+### 试用人工标注
+
+```bash
+python -m snooker_ai.game --config configs/game_v5.json --mode layout_lab
+```
+
+配置文件沿用旧文件名，运行时使用 V7 规划器。在「自由摆球」的「人工标注」面板点击「导入 JSONL」，打开[三杆示例](examples/annotation-demo.jsonl)。回放最后一颗黑球的三种打法，给未评分的一杆打分，点击「保存本杆标注」，再选择「导出当前文件」。示例球形与评分均为合成数据。详细用法见[人工标注与训练指南](docs/manual_shot_annotation.zh-CN.md)。
+
 ### 随包模型
 
 下面是各自训练中保留的冠军模型。
@@ -86,7 +95,7 @@ python -m snooker_ai.game
 python -m snooker_ai.evaluate --policy-a heuristic --policy-b heuristic --stage endgame --frames 2 --max-strokes 40 --candidates 8 --search-iterations 0 --no-register-rating --record-states --out runs/eval_example
 ```
 
-评测器写入逐局 JSON 和汇总的 `report.json`。如何载入检查点、运行完整球局评测及解读结果，请参阅[评测与回放说明](docs/EVALUATION_AND_REPLAY.md)。
+评测器写入逐局 JSON 和汇总的 `report.json`。如何载入检查点、运行完整球局评测及解读结果，请参阅[评测与回放说明](docs/EVALUATION_AND_REPLAY.md)。耗时与物理仿真次数的限制见[规划预算说明](docs/PLANNING_BUDGET.md)。
 
 ### 回放对局
 

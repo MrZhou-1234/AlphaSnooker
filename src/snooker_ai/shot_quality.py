@@ -11,7 +11,7 @@ from functools import lru_cache
 from .route_quality import route_diagnostics
 from .tactics import pocket_difficulties
 
-PLANNING_VERSION = "shared_shot_quality_v6_reply_safety"
+PLANNING_VERSION = "shared_shot_quality_v7_corner_entry"
 CORNER_SAMPLES = 12
 CORNER_TEST_LIMIT = 2
 
@@ -52,15 +52,31 @@ def potted_routes(outcome):
 
 def corner_routes(route, actual_routes):
     return [row for row in [route, *actual_routes.values()]
-            if row.get("same_side_cushion_before_corner_pot")]
+            if row.get("same_side_cushion_before_corner_pot") or row.get("corner_jaw_rebound")]
+
+
+def corner_entry(target_id, route):
+    """Group comparable object-ball entries. Keep deliberate cross-table banks separate."""
+    pocket = route.get("target_pocket_id")
+    if not target_id or pocket not in ("lb", "lt", "rb", "rt"):
+        return None
+    adjacent = route.get("same_side_cushion_before_corner_pot")
+    if route.get("target_rail_before_pot") and not adjacent:
+        return None
+    if route.get("cue_cushion_before_first_ball"):
+        return None
+    return (target_id, pocket), bool(adjacent or route.get("target_jaw_before_pot"))
 
 
 def corner_rejection_reasons(routes, samples=0, scoring_rate=0.0, foul_rate=1.0):
     if not routes:
         return []
     reasons = []
-    if any(not row.get("same_side_slow_graze") for row in routes):
+    if any(row.get("same_side_cushion_before_corner_pot") and
+           not row.get("same_side_slow_graze") for row in routes):
         reasons.append("same_side_corner_contact_outside_conservative_envelope")
+    if any(row.get("corner_jaw_rebound") and not row.get("same_side_slow_graze") for row in routes):
+        reasons.append("corner_jaw_large_deflection")
     if (samples < CORNER_SAMPLES or scoring_rate is None or scoring_rate < .8
             or foul_rate is None or foul_rate > 0):
         reasons.append("same_side_corner_needs_stronger_execution_evidence")

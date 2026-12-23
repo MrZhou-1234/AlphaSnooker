@@ -100,6 +100,18 @@ class GameSession:
     def layout_context(self, **context):
         self._commit_layout(self.state.balls, **context)
 
+    def layout_import(self, raw):
+        self._require_layout()
+        state = State.from_dict(raw)
+        if state.phase not in ("red", "colour", "clearance") or state.pending_choices or state.ruleset != "standard":
+            raise ValueError("仅可导入可直接分析的标准斯诺克球形")
+        state.validate(self.table, self.physics)
+        if issue := layout_issue(state):
+            raise ValueError(issue)
+        self._commit_layout(state.balls, player=state.player, scores=state.scores, phase=state.phase)
+        self.state = replace(state, match_frames=(0, 0), match_best_of=1)
+        self.placement_locked = not state.cue_in_hand
+
     def layout_reset(self, preset):
         self._require_layout()
         if preset not in ("empty", "breakoff"):

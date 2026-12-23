@@ -157,7 +157,7 @@ def defensive_metrics(state, table, physics, uncertainty):
     }
 
 
-def _reply_shots(state, table, physics, routes):
+def _reply_shots(state, table, physics, routes, *, include_indirect=True):
     from .cueing import make_executable
     from .geometry import angle, effective_pocket_width, path_clear, unit
     from .shot_seeds import attack_speed_seed
@@ -200,7 +200,7 @@ def _reply_shots(state, table, physics, routes):
                 group.append(shot)
         if group:
             variants.append(group)
-    if not routes or routes[0][0] < .30:
+    if include_indirect and (not routes or routes[0][0] < .30):
         if len(state.reds) > 1:
             plant = _packed_reply(state, table, physics)
             if plant is not None:
@@ -263,41 +263,64 @@ def _packed_reply(state, table, physics):
 
 
 def assess_reply(state, table, physics, uncertainty, *, simulator=None, max_trials=3):
-    """Upgrade a safety's threat if an actual legal scoring reply is found."""
+    """Upgrade a safety's threat if an actual legal scoring reply is found.
+
+    The return value distinguishes a confirmed scoring reply from an unknown
+    reply.  A failed/limited probe is not evidence that the position is safe.
+    """
     from itertools import islice
 
     from .physics import SimulationFailure
+    from .planning_budget import planning_stage
     from .rules import adjudicate
 
     base = defensive_metrics(state, table, physics, uncertainty)
     if not base or simulator is None or max_trials <= 0 or base["opponent_attack_available"]:
+        if base is not None:
+            base = {**base, "reply_evidence": "not_probed" if max_trials <= 0 else "unknown"}
         return base
     _, routes, _ = direct_reply_profile(state, table, physics, uncertainty)
     trials = errors = 0
-    for shot in islice(_reply_shots(state, table, physics, routes), max_trials):
-        check_planning_budget()
-        trials += 1
-        try:
-            outcome = simulator.simulate(state, shot)
-            if outcome is None:
-                raise SimulationFailure("Reply simulator returned no outcome")
-            reply = adjudicate(state, shot, outcome, table, physics)
-        except (SimulationFailure, ValueError):
-            errors += 1
-            continue
-        if reply.points and not reply.foul_points:
-            return confirmed_scoring_reply(base, {
-                "attempts": trials, "errors": errors, "target_id": shot.target_id,
-                "pocket_id": shot.pocket_id,
-            })
-    return {**base, "physical_reply": {"attempts": trials, "errors": errors, "scoring": None}}
+    with planning_stage("reply_review"):
+        for shot in islice(_reply_shots(state, table, physics, routes), max_trials):
+            check_planning_budget()
+            trials += 1
+            try:
+                outcome = simulator.simulate(state, shot)
+                if outcome is None:
+                    raise SimulationFailure("Reply simulator returned no outcome")
+                reply = adjudicate(state, shot, outcome, table, physics)
+            except (SimulationFailure, ValueError):
+                errors += 1
+                continue
+            if reply.points and not reply.foul_points:
+                return confirmed_scoring_reply(base, {
+                    "attempts": trials, "errors": errors, "target_id": shot.target_id,
+                    "pocket_id": shot.pocket_id,
+                })
+    return {
+        **base,
+        "physical_reply": {"attempts": trials, "errors": errors, "scoring": None},
+        "reply_evidence": "unknown",
+    }
+
+
+def defense_evidence_status(defense):
+    """Three-state reply evidence; absence of a probe is not safety."""
+    physical = (defense or {}).get("physical_reply") or {}
+    if physical.get("scoring") is True:
+        return "confirmed_leak"
+    if physical.get("scoring") is False:
+        return "confirmed_no_leak"
+    return "unknown"
 
 
 def confirmed_scoring_reply(base, evidence):
     threat = max(base["opponent_reply_threat"], .56)
     return {**base, **_risk_fields(threat), "opponent_attack_prior": threat,
             "defensive_separation_value": min(-2.0, base["defensive_separation_value"]),
-            "physical_reply": {**evidence, "scoring": True}}
+            "physical_reply": {**evidence, "scoring": True},
+            "reply_evidence": "confirmed_leak"}
 
 
 def prefer_no_leak(candidates):
@@ -307,6 +330,11 @@ def prefer_no_leak(candidates):
                 or candidate.transition.points):
             return None
         defense = getattr(candidate, "tactics", {}).get("defense", {})
+        evidence = defense_evidence_status(defense)
+        if evidence == "confirmed_leak":
+            return True
+        if evidence == "confirmed_no_leak":
+            return False
         return defense.get("opponent_attack_available", defense.get("opponent_easy_direct_pot"))
 
     if any(assessment(c) is False for c in candidates):

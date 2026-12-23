@@ -882,11 +882,14 @@ def main():
     parser.add_argument("--config")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--checkpoint")
+    parser.add_argument("--shot-proposal-checkpoint", help="Separate learned shot proposal model (.pt)")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--legacy", action="store_true", help="使用旧版 Tk 界面")
     parser.add_argument("--port", type=int, default=8766)
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
+    if args.legacy and args.shot_proposal_checkpoint:
+        parser.error("--shot-proposal-checkpoint requires the browser game")
     if not args.legacy:
         from .game_server import serve
 

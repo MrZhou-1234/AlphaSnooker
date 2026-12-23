@@ -74,7 +74,7 @@ def cushion_attack_shots(state, table, physics, max_shots=12):
     A low tip is only a proposal: the swept-cue check must find a legal elevation.
     This models cue geometry, not human reach or a particular mechanical rest.
     """
-    from .geometry import cueing_for_route, angle, unit
+    from .geometry import cueing_for_route, direct_aim_point, angle, unit
     if state.cue_in_hand or not is_cue_on_cushion(state, table, physics):
         return []
     proposals = []
@@ -84,11 +84,12 @@ def cushion_attack_shots(state, table, physics, max_shots=12):
             support = cueing_for_route(state, identity, pocket, table, physics)
             if support is None:
                 continue
-            outgoing = unit(np.asarray(xy)-target.xy)
+            aim = direct_aim_point(target.xy, pocket, table, physics.radius)
+            outgoing = unit(aim-target.xy)
             ghost = target.xy-2*physics.radius*outgoing
             incoming = unit(ghost-state.cue.xy)
             cut = float(incoming@outgoing)
-            if (cut <= .1 or not path_clear(state,target.xy,np.asarray(xy),{"cue",identity},physics.radius)
+            if (cut <= .1 or not path_clear(state,target.xy,aim,{"cue",identity},physics.radius)
                     or not path_clear(state,state.cue.xy,ghost,{"cue",identity},physics.radius)):
                 continue
             distance = float(np.linalg.norm(ghost-state.cue.xy))+float(np.linalg.norm(np.asarray(xy)-target.xy))/max(cut*cut,.05)

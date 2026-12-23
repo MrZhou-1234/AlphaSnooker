@@ -423,6 +423,110 @@ def refine_escapes(planner, state, existing, goal=None):
     }
 
 
+def _approach_length(state, parent):
+    """Distance to closest approach, excluding motion after the miss."""
+    from .shot_feedback import ball_path
+
+    points = ball_path(state, parent.shot, parent.outcome, "cue", stop_at_first=True)
+    target = state.by_id[parent.shot.target_id].xy
+    distance = math.inf
+    approach = travelled = 0.
+    for start, end in zip(points, points[1:]):
+        axis = end - start
+        length = float(np.linalg.norm(axis))
+        if length <= 1e-9:
+            continue
+        fraction = float(np.clip((target - start) @ axis / length**2, 0, 1))
+        gap = float(np.linalg.norm(target - start - fraction * axis))
+        if gap < distance:
+            distance = gap
+            approach = travelled + fraction * length
+        travelled += length
+    return max(.25, approach)
+
+
+def recover_missed_contacts(planner, state, evaluated, goal=None):
+    """Probe close misses discovered *after* the ordinary escape search.
+
+    Distances are estimates along a piecewise linear cue path. A rebound
+    after the nearest point can reverse the sign, so test both directions.
+    Only real, adjudicated legal contacts can enter the original slate.
+    """
+    stats = {"contact_recovery_attempts": 0, "contact_recovery_legal": 0}
+    limit = min(24, planner.search.escape_refine_budget)
+    if (limit <= 0 or not evaluated or state.pending_choices or state.referee_required
+            or state.cue_in_hand or state.phase == "finished"
+            or any(not c.transition.foul_points for c in evaluated)):
+        return [], stats
+    viable = []
+    for c in evaluated:
+        f = getattr(c, "tactics", {}).get("shot_feedback", {})
+        gap = f.get("closest_cue_target_gap_m")
+        if (f.get("kind") not in {"cue_aim_error", "cue_underhit"} or gap is None
+                or not 0 <= gap <= 6 * planner.physics.radius or f.get("cue_path_m", 0) <= 0
+                or c.shot.target_id not in state.legal_ids or c.shot.decision
+                or c.shot.cue_position is not None or c.shot.technique in ("swerve", "masse")):
+            continue
+        viable.append((gap, c, f))
+    parents = []
+    for gap, c, f in sorted(viable, key=lambda row: row[0]):
+        if any(c.shot.target_id == previous.shot.target_id and
+               abs((c.shot.phi_deg - previous.shot.phi_deg + 180) % 360 - 180) < .3
+               for _, previous, _, _ in parents):
+            continue
+        parents.append((gap, c, f, _approach_length(state, c)))
+        if len(parents) == 3:
+            break
+    if not parents:
+        return [], stats
+
+    def key(s):
+        return (s.target_id, s.phi_deg % 360, s.cue_speed_mps, s.side, s.top, s.elevation_deg)
+
+    seen = {key(c.shot) for c in evaluated}
+    legal = []
+    for gain in (1., -1., 1.6, -1.6, .55, -.55, 2.3, -2.3):
+        for gap, c, f, length in parents:
+            if stats["contact_recovery_attempts"] >= limit:
+                return legal, stats
+            check_planning_budget()
+            rails = f.get("cue_rails", 0)
+            underhit = f["kind"] == "cue_underhit"
+            delta = math.degrees(math.atan2(f["signed_miss_m"], length))
+            correction = (-1 if rails % 2 else 1) * gain * delta
+            boost = 1.
+            if underhit:
+                boost = math.sqrt(1 + (f.get("shortfall_m", 0.) + planner.physics.radius) / length)
+                if abs(gain) == 1.:
+                    correction = 0.
+                    boost *= 1.04 if gain > 0 else 1.12
+            cap = (planner.physics.max_elevated_cue_speed if c.shot.elevation_deg > 5
+                   else planner.physics.max_cue_speed)
+            proposed = Shot((c.shot.phi_deg + max(-4., min(4., correction))) % 360,
+                            min(cap, c.shot.cue_speed_mps * min(1.35, boost)),
+                            side=c.shot.side, top=c.shot.top, elevation_deg=c.shot.elevation_deg,
+                            target_id=c.shot.target_id, intent="escape",
+                            technique="contact_recovery")
+            shot = make_executable(state, proposed, planner.table, planner.physics)
+            if shot is None or key(shot) in seen:
+                continue
+            seen.add(key(shot))
+            stats["contact_recovery_attempts"] += 1
+            result = planner.evaluate(state, shot, goal)
+            if result is None or result.transition.foul_points:
+                continue
+            actual_rails = cue_rails(result.outcome)
+            if actual_rails > 2 and result.shot.intent == "escape":
+                result.shot = replace(result.shot, intent="multi_escape")
+            result.tactics["contact_recovery"] = {
+                "parent_gap_m": gap, "failure": f["kind"], "parent_phi_deg": c.shot.phi_deg,
+                "parent_speed_mps": c.shot.cue_speed_mps, "actual_rails": actual_rails,
+            }
+            legal.append(result)
+            stats["contact_recovery_legal"] += 1
+    return legal, stats
+
+
 def polish_escape_candidate(planner, state, parent, profile, *, seed, noise=True):
     """Search a bounded control neighbourhood using common random worlds.
 

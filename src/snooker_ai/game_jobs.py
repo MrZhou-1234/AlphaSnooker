@@ -23,6 +23,15 @@ def ignore_worker_interrupt():
     signal.signal(signal.SIGINT, signal.SIG_IGN)
 
 
+def annotation_paths_job(state_data, shot_data, table_data, physics_data):
+    """Fill a compact imported stroke's display paths without changing its label."""
+    state = State.from_dict(state_data)
+    shot = Shot(**shot_data)
+    simulator = PooltoolSimulator(TableConfig(**table_data), PhysicsConfig(**physics_data))
+    outcome = simulator.simulate(state, shot, trajectories=True, execution=True)
+    return {"trajectories": outcome.trajectories, "trajectories_3d": outcome.trajectories_3d}
+
+
 @lru_cache(maxsize=4)
 def _policy_cached(path, modified_ns, sha256, device):
     from .network import Policy
@@ -251,6 +260,8 @@ def execute_job(
     seed,
     noise=True,
     actual_config=None,
+    *,
+    classify_stroke=True,
 ):
     state, table, physics = (
         State.from_dict(state_data),
@@ -287,12 +298,7 @@ def execute_job(
     if after.referee_required == "respotted_black_player_selection":
         draw = int(np.random.default_rng(seed + 1).integers(2))
         after = replace(after, player=draw, referee_required=None)
-    from .match_metrics import stroke_metrics
-
-    detail = stroke_metrics(state, shot, executed, outcome,
-                            replace(transition, state=after, kept_turn=after.player == state.player),
-                            actual_table, actual_physics, uncertainty, reply_simulator=simulator)
-    return {
+    result = {
         "outcome": asdict(outcome),
         "next_state": after.to_dict(),
         "points": transition.points,
@@ -306,5 +312,13 @@ def execute_job(
         "physics": asdict(actual_physics),
         "table": asdict(actual_table),
         "uncertainty": asdict(uncertainty),
-        "shot_metrics": detail,
     }
+    if classify_stroke:
+        from .match_metrics import stroke_metrics
+
+        result["shot_metrics"] = stroke_metrics(
+            state, shot, executed, outcome,
+            replace(transition, state=after, kept_turn=after.player == state.player),
+            actual_table, actual_physics, uncertainty, reply_simulator=simulator,
+        )
+    return result

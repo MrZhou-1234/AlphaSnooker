@@ -38,6 +38,36 @@ details#difficultyPanel{padding:14px 0;border-bottom:1px solid var(--line)}#diff
 
 /* Thinking stays in the control panel; the table remains fully interactive. */
 #planningStatus[hidden],#stopPlanning[hidden]{display:none!important}
+#annotationPanel a{color:var(--green);text-decoration:none}
+#annotationForm{display:grid;gap:10px;margin-top:10px}
+#annotationForm label{display:grid;gap:5px;color:var(--text);min-width:0}
+#annotationForm label small{color:var(--muted);font-weight:400}
+#annotationForm input{width:100%;min-width:0}
+#annotationResult,#annotationStatus{margin:6px 0;font-variant-numeric:tabular-nums}
+.annotation-outcomes,.annotation-note-presets{min-width:0;margin:0;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:#142023}
+.annotation-outcomes legend{padding:0 4px;color:var(--text);font-size:11px}
+#annotationManualResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 8px;font-size:11px}
+#annotationManualResults select{width:100%;min-width:0;padding:5px 6px}
+.annotation-note-presets summary{cursor:pointer;color:var(--text);font-size:11px}
+#annotationNoteCount{margin-left:7px;color:var(--green)}
+#annotationNoteTags{display:grid;gap:8px;margin-top:9px}
+#annotationNoteTags fieldset{margin:0;min-width:0;border:1px solid var(--line);border-radius:5px;padding:4px 8px}
+#annotationNoteTags legend{padding:0 4px;color:var(--muted);font-size:11px}
+.annotation-tag-options{display:grid;gap:3px}
+#annotationNoteTags label{display:flex;align-items:flex-start;gap:7px;padding:4px 0;font-size:11px;line-height:1.4;cursor:pointer}
+#annotationNoteTags input{width:13px;height:13px;flex:none;margin:1px 0 0;accent-color:var(--green)}
+.landing-editor{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:7px;background:#142023}
+.landing-editor .section-title{margin-bottom:8px}.landing-editor h3{margin:0;font-size:12px;font-weight:600}
+.landing-tools{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;align-items:center}
+.landing-tools button{padding:5px 8px;font-size:11px}
+.landing-tools [draggable]{cursor:grab}.landing-tools [draggable]:active{cursor:grabbing}
+.landing-tools [aria-pressed="true"]{border-color:var(--green);color:#d3ffea;background:#28493f}
+.landing-size{display:flex;justify-content:space-between;color:var(--muted);margin-top:10px;font-size:11px}
+#landingBrushSize{width:100%}#landingHint{margin:8px 0 4px;min-height:1.25em}
+.annotation-history{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:#142023}
+.annotation-history label{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}
+.annotation-history select{width:100%;min-width:0}
+#annotationView{margin:6px 0 0}
 .planning-status{padding:13px 12px;margin-top:12px;border:1px solid #465d4b;border-radius:7px;background:#1c3027}
 .planning-status b{display:block;color:#d9c487;font-size:12px}.planning-status p{color:#a7b8a8;font-size:11px;line-height:1.7;margin:7px 0}.planning-status button{font-size:11px;line-height:1.6}
 #settingsDialog{max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain}

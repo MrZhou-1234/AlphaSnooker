@@ -3,8 +3,10 @@ from __future__ import annotations
 import math
 import json
 import time
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass, field, replace
 from functools import lru_cache
+from itertools import chain
 from pathlib import Path
 
 import numpy as np
@@ -296,6 +298,10 @@ class Planner:
         self.on_candidate = None
         self._difficulty_domains = {}
 
+    def _stage(self, name):
+        """Attribute planner work when an interactive budget is active."""
+        return self.budget.stage(name) if self.budget is not None else nullcontext()
+
     def calibrated_difficulty(self, state, shot, route, result, nominal=None):
         path = getattr(self.search, "difficulty_calibration_path", None)
         if not path:
@@ -345,7 +351,7 @@ class Planner:
 
         return prefer_no_leak(screen_candidate_quality(self, state, options))
 
-    def evaluate(self, state, shot, goal=None):
+    def evaluate(self, state, shot, goal=None, *, announce=True):
         if self.budget is not None:
             self.budget.check()
         try:
@@ -426,12 +432,45 @@ class Planner:
                 value -= 6 * (1 - prior)
                 value += 2 * prior * tactical["next_pot_success_prior"]
             candidate = Candidate(shot, outcome, transition, value, tactics=tactical)
-            if self.on_candidate is not None:
+            if announce and self.on_candidate is not None:
                 self.on_candidate(state, candidate)
             return candidate
         except (SimulationFailure, ValueError):
             self.failures += 1
             return None
+
+    def learned_candidates(self, state, existing, goal=None):
+        if not self.search.shot_proposal_checkpoint or not self.search.shot_proposal_budget:
+            return [], {}
+        from .shot_proposals import load_shot_proposer
+
+        def key(shot):
+            return (tuple(round(float(value), 6) for value in (*shot.vector(), shot.elevation_deg)),
+                    shot.target_id, shot.cue_position)
+
+        seen = {key(shot) for shot in existing}
+        accepted = []
+        tested = 0
+        with self._stage("learned_proposals"):
+            proposer = load_shot_proposer(self.search.shot_proposal_checkpoint)
+            proposals = proposer.propose(state, self.table, self.physics, self.search.shot_proposal_budget)
+            for proposal in proposals:
+                shot = make_executable(state, proposal, self.table, self.physics)
+                if shot is None or key(shot) in seen:
+                    continue
+                seen.add(key(shot))
+                tested += 1
+                # Only publish through the normal route-quality and risk screens.
+                candidate = self.evaluate(state, shot, goal, announce=False)
+                if candidate is None or candidate.transition.foul_points:
+                    continue
+                if proposal.intent == "attack" and not candidate.transition.points:
+                    continue
+                candidate.tactics["proposal_source"] = "learned"
+                accepted.append(candidate)
+        return accepted, {"learned_proposals": {
+            "generated": len(proposals), "simulated": tested, "admitted": len(accepted),
+        }}
 
     def candidates(self, state, goal=None):
         if self.budget is not None:
@@ -534,9 +573,11 @@ class Planner:
         # Opening geometry needs its own proposals even when an old training
         # config disabled the general directed-safety search. Publish these
         # early so a time-bounded game can offer a useful first recommendation.
-        opening, opening_diagnostics = augment_breakoff(self, state, goal)
+        with self._stage("nominal"):
+            opening, opening_diagnostics = augment_breakoff(self, state, goal)
         placement_options=({'placement_limit':self.search.in_hand_candidates} if state.cue_in_hand else {})
-        actions = generate_candidates(state, self.table, self.physics, self.search.max_candidates,**placement_options)
+        with self._stage("candidate_generation"):
+            actions = generate_candidates(state, self.table, self.physics, self.search.max_candidates,**placement_options)
         if state.escape_history:
             from .escape_control import retry_seeds
             actions = [*retry_seeds(state,self.table,self.physics),*actions]
@@ -547,7 +588,12 @@ class Planner:
         ):
             actions.extend(cushion_rest_shots(state, self.table, self.physics))
             actions.extend(cushion_attack_shots(state, self.table, self.physics))
-        evaluated = opening + [v for a in actions if (v := self.evaluate(state, a, goal)) is not None]
+        with self._stage("nominal"):
+            evaluated = opening + [v for a in actions if (v := self.evaluate(state, a, goal)) is not None]
+        generated, proposal_diagnostics = self.learned_candidates(
+            state, chain(actions, (candidate.shot for candidate in evaluated)), goal
+        )
+        evaluated.extend(generated)
         if not evaluated:
             raise SimulationFailure(
                 "All candidates failed; inspect state / referee / physical parameters"
@@ -655,6 +701,13 @@ class Planner:
                 candidate = self.evaluate(state, action, goal)
                 if candidate:
                     evaluated.append(candidate)
+            if not any(not c.transition.foul_points for c in evaluated):
+                from .escape_control import recover_missed_contacts
+
+                with self._stage("contact_recovery"):
+                    recovered, stats = recover_missed_contacts(self, state, evaluated, goal)
+                evaluated.extend(recovered)
+                escape_diagnostics.update(stats)
         legal = [c for c in evaluated if not c.transition.foul_points]
         for candidate in evaluated:
             candidate.value += getattr(candidate, "tactics", {}).get("defense", {}).get("defensive_separation_value", 0)
@@ -664,6 +717,7 @@ class Planner:
             **opening_diagnostics,
             **directed_diagnostics,
             **skill_diagnostics,
+            **proposal_diagnostics,
             "spin_refinement_simulations": spin_evaluations,
             "evaluated": len(evaluated),
             "legal": len(legal),
@@ -708,7 +762,14 @@ class Planner:
     def apply_preferences(self,state,selected,*,noise=True,pool=None):
         from .escape_control import ensure_escape_evidence,prefer_escapes,reserve_verified_short_escapes
         from .placement import ensure_hand_evidence,prefer_in_hand_attacks
-        if pool is not None:selected=reserve_verified_short_escapes(pool,selected)
+        if pool is not None:
+            # A short escape removed by the execution screen must not reappear
+            # merely because an earlier, weaker test looked promising.
+            if noise and getattr(self.search, "escape_risk_screen", False):
+                pool = [c for c in pool if c.tactics.get("execution_screen", {}).get("decision")
+                        not in {"rejected_observed", "unconfirmed_budget_excluded",
+                                "duplicate_control_budget_excluded"}]
+            selected=reserve_verified_short_escapes(pool,selected)
         selected=ensure_hand_evidence(self,state,selected,noise,pool=pool)
         selected=ensure_escape_evidence(self,state,selected,noise=noise)
         selected=prefer_escapes(selected,state)
@@ -719,11 +780,12 @@ class Planner:
         if state.pending_choices or not self.search.escape_risk_screen:
             return selected
         from .candidate_risk import screen_escape_candidates
-        selected, diagnostics = screen_escape_candidates(
-            selected, state, self.table, self.physics, self.uncertainty,
-            samples=self.search.escape_risk_samples, min_legal=.90, max_foul=.10,
-            top_k=self.search.escape_risk_top_k, noise=noise,
-            seed=int(self.rng.integers(0,2**32-1)), all_actions=True)
+        with self._stage("execution_screen"):
+            selected, diagnostics = screen_escape_candidates(
+                selected, state, self.table, self.physics, self.uncertainty,
+                samples=self.search.escape_risk_samples, min_legal=.90, max_foul=.10,
+                top_k=self.search.escape_risk_top_k, noise=noise,
+                seed=int(self.rng.integers(0,2**32-1)), all_actions=True)
         self.last_candidate_diagnostics["escape_execution_screen"] = diagnostics
         return selected
 
@@ -758,6 +820,7 @@ class Planner:
         def finish(selected):
             if (not state.pending_choices and getattr(getattr(self, "search", None), "escape_risk_screen", False)):
                 selected = self.shared_execution_screen(state, selected, noise=noise)
+            screened = tuple(selected)
             selected=self.apply_preferences(state,selected,noise=noise,pool=pool)
             if simple_priority and not state.pending_choices:
                 from .attack_priority import policy_simple_attacks
@@ -768,6 +831,12 @@ class Planner:
                     "scope": "geometric ease and observed execution; not calibrated probability",
                 }
                 selected = preferred
+            if getattr(getattr(self, "search", None), "safety_review_budget", 0):
+                from .safety_review import review_defense
+
+                with self._stage("safety_review"):
+                    selected, review = review_defense(self, state, screened, selected, noise=noise, goal=goal)
+                self.last_candidate_diagnostics["safety_review"] = review
             return selected
         if state.pending_choices or risk_top_k <= 0 or risk_samples <= 0:
             return finish(choices)
@@ -1153,7 +1222,7 @@ class Planner:
             val += 0.5 * sign * child_val
         return val, best
 
-    def plan(self, state: State, goal=None, tactic="auto"):
+    def plan(self, state: State, goal=None, tactic="auto", *, observe_candidates=None):
         state.validate(self.table, self.physics)
         if state.phase == "finished":
             raise ValueError("Frame is finished")
@@ -1162,12 +1231,27 @@ class Planner:
         start, calls_start = time.perf_counter(), self.simulator.calls
         quality_calls_start = self.quality_simulations_total
         failures_start = self.failures
-        if self.search.escape_risk_screen:
-            limit=min(self.search.max_candidates, self.policy.max_candidates) if self.policy else self.search.max_candidates
-            candidates = self.policy_candidates(state, limit, goal=goal)
-        else:
-            candidates = self.candidates(state, goal)
-            candidates = screen_candidate_quality(self, state, candidates)
+        if self.budget is not None:
+            if self.search.physics_call_budget:
+                self.budget.max_physics_calls = int(self.search.physics_call_budget)
+            if self.search.physics_stage_limits and not self.budget.stage_limits:
+                self.budget.stage_limits = {
+                    str(k): int(v) for k, v in self.search.physics_stage_limits.items()
+                }
+        with self._stage("candidate_search"):
+            if self.search.escape_risk_screen:
+                limit=min(self.search.max_candidates, self.policy.max_candidates) if self.policy else self.search.max_candidates
+                candidates = self.policy_candidates(state, limit, goal=goal)
+                if observe_candidates:
+                    observe_candidates(candidates)
+            else:
+                candidates = self.candidates(state, goal)
+                if observe_candidates:
+                    observe_candidates(candidates)
+                candidates = screen_candidate_quality(self, state, candidates)
+        if any(not c.transition.foul_points for c in candidates):
+            from .planning_budget import mark_first_legal
+            mark_first_legal("candidate_search")
         root_candidate_diagnostics = dict(self.last_candidate_diagnostics)
         if state.pending_choices:
             if self.policy:
@@ -1218,6 +1302,7 @@ class Planner:
                     "nominal_simulations": self.simulator.calls - calls_start,
                     "elapsed_seconds": time.perf_counter() - start,
                 },
+                "planning_telemetry": self.budget.snapshot() if self.budget is not None else {},
             }
         if tactic not in ("auto", "attack", "safety"):
             raise ValueError("Tactic must be auto, attack or safety")
@@ -1233,7 +1318,7 @@ class Planner:
         from .safety import DEFENSIVE_STROKES, prefer_no_leak
 
         candidates = prefer_no_leak(candidates)
-        if tactic=='auto':
+        if tactic=='auto' and not (len(candidates)==1 and candidates[0].tactics.get("reviewed_defense")):
             candidates=self.apply_preferences(state,candidates)
             root_candidate_diagnostics=dict(self.last_candidate_diagnostics)
         priority_pool = candidates
@@ -1509,7 +1594,8 @@ class Planner:
         c = best["candidate"]
         if self.budget is not None:
             self.budget.check()
-        outcome = self.simulator.simulate(state, c.shot, trajectories=True)
+        with self._stage("final_confirm"):
+            outcome = self.simulator.simulate(state, c.shot, trajectories=True)
         placed = apply_placement(state, c.shot, self.table, self.physics)
         p = self.physics
         cue_speed = np.linalg.norm(outcome.initial_cue_velocity)
@@ -1587,6 +1673,7 @@ class Planner:
                     "robust_score": r["robust_score"],
                     "legal_scoring_rate": r["legal_scoring_rate"],
                     "foul_or_failure_rate": r["foul_or_failure_rate"],
+                    "proposal_source": r["candidate"].tactics.get("proposal_source"),
                 }
                 for r in ranked[1:]
             ],
@@ -1599,6 +1686,7 @@ class Planner:
                 "nominal_failures": self.failures - failures_start,
                 "elapsed_seconds": time.perf_counter() - start,
             },
+            "planning_telemetry": self.budget.snapshot() if self.budget is not None else {},
             "input_state": placed.to_dict(),
             "table": asdict(self.table),
             "physics": asdict(p),

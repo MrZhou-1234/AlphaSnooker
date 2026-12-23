@@ -33,6 +33,7 @@ from .route_quality import route_diagnostics
 from .safety import directed_safety_seeds
 from .rules import adjudicate
 from .shot_seeds import attack_speed_seed
+from .shot_quality import corner_routes
 from .tactics import best_attack_prior, candidate_difficulty
 
 
@@ -120,12 +121,25 @@ def seed_shots(state, table, physics, phased, budget, recovery=False):
             yield replace(shot, cue_position=xy)
 
 
-def candidate_preview(planner, state, shot):
+def candidate_preview(planner, state, shot, *, refine_corner=False):
     planner.budget.check()
     shot = make_executable(state, shot, planner.table, planner.physics)
     if shot is None:
         return None, None
     outcome = planner.simulator.simulate(state, shot, trajectories=True)
+    if refine_corner and shot.intent == "attack":
+        from .shot_feedback import direct_corner_correction, verified_direct_pot
+
+        corrected = direct_corner_correction(state, shot, outcome, planner.table, planner.physics)
+        if corrected is not None:
+            # Reuse the normal executable/physics/rules checks. Recursion stops
+            # after one attempt, and never changes an already published shot.
+            try:
+                candidate, plan = candidate_preview(planner, state, corrected)
+            except (SimulationFailure, ValueError):
+                candidate = None
+            if verified_direct_pot(candidate, shot.pocket_id):
+                return candidate, plan
     transition = adjudicate(state, shot, outcome, planner.table, planner.physics)
     if transition.foul_points:
         return None, None
@@ -209,8 +223,8 @@ def verify_option(planner, state, candidate, original, seed):
         planner.shared_execution_screen(state, [candidate])
     values, pots, fouls, errors, next_priors, next_comfort = [], 0, 0, 0, [], []
     miss_attacks, miss_defense, zone_hits = [], [], 0
-    fragile = any(r.get("same_side_cushion_before_corner_pot") for r in [
-        candidate.tactics.get("nominal_route", {}), *candidate.tactics.get("potted_routes", {}).values()])
+    fragile = corner_routes(candidate.tactics.get("nominal_route", {}),
+                            candidate.tactics.get("potted_routes", {}))
     samples = max(12 if fragile else 2, planner.search.robust_samples)
     for index in range(samples):
         planner.budget.check()
@@ -298,7 +312,8 @@ def verify_option(planner, state, candidate, original, seed):
         plan['robustness']['robust_score']+=control['quality']
     row = {**plan["robustness"], "candidate": candidate, "tactics": selected}
     simple = planner.search.simple_attack_priority and verified_simple_row(row, state, planner.physics)
-    plan["thinking"] = {"stage": "verified", "label": "风险已复核", "simple_verified": bool(simple)}
+    label = "模型提议 · 物理复核" if candidate.tactics.get("proposal_source") == "learned" else "风险已复核"
+    plan["thinking"] = {"stage": "verified", "label": label, "simple_verified": bool(simple)}
     plan["tactical_decision"] = {**original["tactical_decision"], "selected": selected,
         "reason": "存在可靠简单进攻，优先进攻并比较下一杆走位" if simple else "已比较执行扰动下的得分与犯规风险"}
     annotate_plan(plan, state, planner.table, planner.physics, planner.uncertainty)
@@ -309,8 +324,17 @@ def progressive_plan(payload, publish, cancelled):
     # Include geometric/cueing loops in the interactive deadline as well as
     # physics calls. Training and ordinary offline planning have no active scope.
     deadline = payload["deadline"]
-    with budget_scope(PlanningBudget(float("inf") if deadline is None else deadline - .12, cancelled)) as budget:
-        return _progressive_plan(payload, publish, cancelled, budget)
+    # The first previews and their execution checks can exhaust a small budget
+    # before the first call to Planner.plan. Charge them to the same allowance.
+    config = payload["search"]
+    budget = PlanningBudget(
+        float("inf") if deadline is None else deadline - .12, cancelled,
+        max_physics_calls=config.get("physics_call_budget", 0),
+        stage_limits=config.get("physics_stage_limits"),
+    )
+    with budget_scope(budget):
+        result = _progressive_plan(payload, publish, cancelled, budget)
+    return {**result, "planning_telemetry": budget.snapshot()}
 
 
 def _progressive_plan(payload, publish, cancelled, budget):
@@ -333,9 +357,15 @@ def _progressive_plan(payload, publish, cancelled, budget):
     def emit(plan):
         nonlocal first_seconds, published
         budget.check()
+        annotate_plan(plan, state, table, physics, uncertainty)
+        if any("corner" in reason for reason in plan["automatic_rejection_reasons"]):
+            return
         if first_seconds is None:
             first_seconds = time.monotonic()-started
-        annotate_plan(plan, state, table, physics, uncertainty)
+        if (plan.get("executable_recommendation") and not plan.get("nominal", {}).get("foul_points")
+                and not plan.get("shot", {}).get("decision")):
+            budget.mark_first_legal(plan.get("thinking", {}).get("stage", budget.current_stage))
+        plan = {**plan, "planning_telemetry": budget.snapshot()}
         plan = policy.attach(plan, identity) if policy else plan
         publish({"kind": "option", "plan": plan, "elapsed": time.monotonic()-started})
         published += 1
@@ -356,6 +386,8 @@ def _progressive_plan(payload, publish, cancelled, budget):
             emit(plan)
             return {"reason": "completed", "first_seconds": first_seconds}
         progress("initial", "先寻找可出杆的简单进攻或合法防守")
+        use_proposer = bool(search.shot_proposal_checkpoint and search.shot_proposal_budget
+                             and not state.cue_in_hand and state.legal_ids)
         candidates, previews, seen = [], {}, set()
         for shot in seed_shots(state, table, physics, settings.phased, budget, payload.get("recovery", False)):
             budget.check()
@@ -364,15 +396,20 @@ def _progressive_plan(payload, publish, cancelled, budget):
             seen.add(shot_key(shot))
             examined += 1
             try:
-                candidate, plan = candidate_preview(planner, state, shot)
+                with budget.stage("initial"):
+                    candidate, plan = candidate_preview(planner, state, shot, refine_corner=True)
             except (SimulationFailure, ValueError):
                 failures += 1
                 continue
             if plan is not None:
+                if any(reason in ("corner_jaw_large_deflection",
+                                  "same_side_corner_contact_outside_conservative_envelope")
+                       for reason in plan["automatic_rejection_reasons"]):
+                    continue
                 candidates.append(candidate)
                 previews[id(candidate)] = plan
                 emit(plan)
-                if len(candidates) >= 6:
+                if len(candidates) >= (2 if use_proposer else 6):
                     break
                 if time.monotonic()-started >= settings.first_seconds:
                     break
@@ -380,6 +417,13 @@ def _progressive_plan(payload, publish, cancelled, budget):
                 progress("initial", "继续检查可执行路线；尚未找到时不会随意出杆")
             if not candidates and time.monotonic()-started >= settings.first_seconds:
                 break
+        if use_proposer:
+            from .quality_screen import screen_candidate_quality
+
+            generated, _ = planner.learned_candidates(state, (candidate.shot for candidate in candidates))
+            if generated:
+                verified_nominal = screen_candidate_quality(planner, state, generated, recover=False)
+                candidates.extend(sorted(verified_nominal, key=lambda candidate: candidate.value, reverse=True)[:2])
         if candidates:
             progress("verify", "已有可出杆方案，继续复核风险并补充备选")
             candidates=planner.apply_preferences(state,candidates)
@@ -389,7 +433,8 @@ def _progressive_plan(payload, publish, cancelled, budget):
             for index, candidate in enumerate(candidates):
                 original=preview_for_candidate(planner,state,candidate,previews)
                 if original is None:continue
-                plan = verify_option(planner, state, candidate, original, payload["seed"]+104729)
+                with budget.stage("early_verification"):
+                    plan = verify_option(planner, state, candidate, original, payload["seed"]+104729)
                 emit(plan)
                 verified_simple |= plan.get("thinking", {}).get("simple_verified", False)
             if search.directed_safety and not verified_simple and not state.cue_in_hand:
@@ -469,7 +514,8 @@ def _progressive_plan(payload, publish, cancelled, budget):
                 seen.clear()
                 continue
             if plan.get("executable_recommendation") and not plan["nominal"]["foul_points"]:
-                plan["thinking"] = {"stage": "search", "label": "综合搜索", "simple_verified":
+                learned = plan.get("tactical_decision", {}).get("selected", {}).get("proposal_source") == "learned"
+                plan["thinking"] = {"stage": "search", "label": "模型提议 · 物理复核" if learned else "综合搜索", "simple_verified":
                     bool(plan.get("tactical_decision", {}).get("simple_attack_priority", {}).get("applied"))}
                 emit(plan)
                 for alternative in plan.get("alternatives", [])[:3]:
@@ -482,7 +528,10 @@ def _progressive_plan(payload, publish, cancelled, budget):
                         continue
                     if option is not None:
                         option["robustness"] = {**alternative, "samples": iteration_search.robust_samples}
-                        option["thinking"] = {"stage": "search", "label": "综合搜索", "simple_verified":
+                        learned = alternative.get("proposal_source") == "learned"
+                        if learned:
+                            option["tactical_decision"]["selected"]["proposal_source"] = "learned"
+                        option["thinking"] = {"stage": "search", "label": "模型提议 · 物理复核" if learned else "综合搜索", "simple_verified":
                             bool(simple_attack(candidate, state, physics) and alternative.get("legal_scoring_rate", 0) >= .85
                                  and alternative.get("foul_or_failure_rate", 1) <= .05)}
                         emit(option)

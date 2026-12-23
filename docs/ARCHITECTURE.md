@@ -1,13 +1,15 @@
 # Architecture
 
-AlphaSnooker is organized around a **candidate-based** decision loop rather
-than a low-level continuous controller.
+AlphaSnooker uses a **candidate-based** decision loop.
 
 ```text
 table state
    │
    ▼
-candidate generation (pooltool search)
+geometry, parameter search and optional learned proposals
+   │
+   ▼
+physics simulation and route screening
    │  legal / filtered / scored candidates
    ▼
 candidate features + context features
@@ -32,6 +34,10 @@ next state / reward / terminal
 | `model.py` | State, shot, table and search configuration types |
 | `physics.py` | Pooltool adapter and simulation failures |
 | `planner.py` | Candidate generation, CEM/refinement, candidate diagnostics |
+| `shot_proposals.py` | Optional continuous shot proposals conditioned on the position and target |
+| `annotations.py`, `landing_region.py` | Rated shot records and cue-ball landing regions |
+| `train_annotations.py`, `train_proposals.py` | Pairwise ranking and proposal training |
+| `planning_budget.py` | Stage timing and physics-call limits |
 | `tactics.py` | Route geometry, difficulty and risk helpers |
 | `features.py` | State/candidate feature encoding |
 | `network.py` | Candidate actor-critic and candidate Q networks |
@@ -50,7 +56,9 @@ physics, then the learned model ranks candidates.
 
 The trade-off is that the learned policy can only choose from generated
 candidates. Candidate generation, filtering, and ranking must therefore be
-diagnosed separately.
+diagnosed separately. The optional proposal network can add new directions,
+speeds, spin and elevation settings. These shots still go through physical
+checks before the policy can select them.
 
 ## Evaluation
 

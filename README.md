@@ -15,8 +15,13 @@ Candidate Double Q).
 
 ## Status
 
-- This snapshot uses the v6 reply-safety planner
-  (`shared_shot_quality_v6_reply_safety`).
+- **v7.0.0** uses the `shared_shot_quality_v7_corner_entry` planner.
+  It favors direct corner entries, screens risky rail-first pots and probes
+  the opponent's scoring replies after a safety. The pocket model still needs
+  validation on a physical table.
+- You can now review shots, mark cue-ball landing areas and rate alternatives
+  from the same position. An optional network can propose new shot parameters
+  for the planner to check. No trained proposal model is bundled.
 - Two champion inference checkpoints are included in `checkpoints/`. Full
   training checkpoints, replay buffers, and training logs are kept separately.
   The two example frames in `tools/` can be replayed without trained weights.
@@ -81,6 +86,20 @@ python -m snooker_ai.game
 Open the localhost URL printed in the terminal. On Windows, double-click
 [`start.cmd`](start.cmd) in the project root.
 
+### Try shot annotation
+
+```bash
+python -m snooker_ai.game --config configs/game_v5.json --mode layout_lab
+```
+
+The profile keeps its original filename and uses the V7 planner. Under
+**人工标注**, click **导入 JSONL** and open the included
+[three-shot example](examples/annotation-demo.jsonl). Replay the three ways
+to play the last black, rate the unscored shot, click **保存本杆标注** and
+then **导出当前文件**. The example and its ratings are synthetic.
+See the [annotation guide in Chinese](docs/manual_shot_annotation.zh-CN.md)
+and [training examples](docs/TRAINING.md#learning-from-rated-shots).
+
 ### Bundled models
 
 These are the retained champions of their respective training runs:
@@ -105,8 +124,9 @@ python -m snooker_ai.evaluate --policy-a heuristic --policy-b heuristic --stage 
 ```
 
 The evaluator writes per-frame JSON and a `report.json`. See
-[evaluation and replay](docs/EVALUATION_AND_REPLAY.md) for full-frame evaluation
-with checkpoints and guidance on interpreting the results.
+[evaluation and replay](docs/EVALUATION_AND_REPLAY.md) for checkpoint comparisons
+and result interpretation. The [planning budget notes](docs/PLANNING_BUDGET.md)
+explain timing and physics-call limits.
 
 ### Replay a recorded frame
 
@@ -129,12 +149,15 @@ tests/                 Unit and integration tests
 configs/               Search/game/evaluation configurations
 benchmarks/            Small benchmark fixtures
 examples/              Example state/config files
-checkpoints/           Bundled inference weights
+checkpoints/           Bundled PPO130/DQN90 inference weights
 scripts/               Local launch and verification helpers
 tools/                 Standalone replay viewer/server
 docs/                  Architecture, training, evaluation and replay notes
 LICENSES/              Third-party license texts
 ```
+
+Full training checkpoints, replay buffers, and training logs are kept outside
+this repository.
 
 ## Tests
 
@@ -154,8 +177,9 @@ validation, gameplay, and evaluation is welcome.
 
 ## License
 
-Original AlphaSnooker code and the bundled model weights are licensed under the
-**PolyForm Noncommercial License 1.0.0**. See `LICENSE`.
+Original AlphaSnooker code and the bundled inference checkpoints are licensed
+under the **PolyForm Noncommercial License 1.0.0**. See `LICENSE`.
+Full training checkpoints are separate and are not included in this repository.
 
 Commercial use is not permitted without a separate written license. This project
 is **not OSI-approved open source**; it is source-available for non-commercial

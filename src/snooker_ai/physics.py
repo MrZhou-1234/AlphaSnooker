@@ -156,6 +156,11 @@ class PooltoolSimulator:
                 else {},
             )
         require_executable(placed, shot, self.table_config, self.physics, collision_only=execution)
+        # Count only actual physics work. Decision/rules shortcuts above do not
+        # consume the shared planning budget.
+        from .planning_budget import consume_physics_call
+
+        consume_physics_call()
         if self.physics.backend == "mujoco":
             from .mujoco_physics import MuJoCoSimulator
 

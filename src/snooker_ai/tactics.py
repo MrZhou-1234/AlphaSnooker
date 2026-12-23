@@ -13,7 +13,7 @@ from functools import lru_cache
 import numpy as np
 
 from .cueing import assess_cueing, execution_noise_multiplier, rail_gap
-from .geometry import cueing_for_route, effective_pocket_width, option_tolerance, path_clear, unit
+from .geometry import cueing_for_route, direct_aim_point, effective_pocket_width, option_tolerance, path_clear, unit
 from .physics import apply_placement
 from .planning_budget import check_planning_budget
 from .snookers import snooker_assessment
@@ -53,7 +53,8 @@ def pocket_difficulties(state, table, physics, uncertainty):
         cue_center_distance = float(np.linalg.norm(target.xy - state.cue.xy))
         for pocket, xy in table.pockets.items():
             check_planning_budget()
-            direction = unit(np.asarray(xy) - target.xy)
+            aim = direct_aim_point(target.xy, pocket, table, r)
+            direction = unit(aim - target.xy)
             ghost = target.xy - 2 * r * direction
             cut = float(unit(ghost - state.cue.xy) @ direction)
             dc = float(np.linalg.norm(ghost - state.cue.xy))
@@ -64,7 +65,7 @@ def pocket_difficulties(state, table, physics, uncertainty):
                 and cut > 0.10
                 and ball_position_allowed(ghost, table, r)
                 and path_clear(state, state.cue.xy, ghost, {"cue", identity}, r)
-                and path_clear(state, target.xy, np.asarray(xy), {"cue", identity}, r)
+                and path_clear(state, target.xy, aim, {"cue", identity}, r)
             )
             cueing = cueing_for_route(state, identity, pocket, table, physics) if clear else None
             tolerance = option_tolerance(cut, dc, do, width, r) if clear else 0.0
@@ -112,6 +113,7 @@ def pocket_difficulties(state, table, physics, uncertainty):
                 {
                     "target_id": identity,
                     "pocket_id": pocket,
+                    "aim_point_m": aim.tolist(),
                     "success_prior": float(np.clip(prior, 0, 1)),
                     "difficulty": float(1 - np.clip(prior, 0, 1)),
                     "usable_mouth_m": width,

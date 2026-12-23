@@ -22,7 +22,7 @@ def placement_options(state, table, physics, limit=12):
     spots/balls behind the cue are tested against the swept tapered cue. The
     fallback contains legal placements only and never claims a clear pot.
     """
-    from .geometry import angle, effective_pocket_width, option_tolerance, path_clear, unit
+    from .geometry import angle, direct_aim_point, effective_pocket_width, option_tolerance, path_clear, unit
 
     if not state.cue_in_hand:
         return ()
@@ -45,8 +45,8 @@ def placement_options(state, table, physics, limit=12):
                 )
         for identity in state.legal_ids:
             target = state.by_id[identity]
-            for pocket in table.pockets.values():
-                direction = unit(np.asarray(pocket) - target.xy)
+            for pocket_id in table.pockets:
+                direction = unit(direct_aim_point(target.xy, pocket_id, table, r) - target.xy)
                 contact = target.xy - 2 * r * direction
                 delta = contact - center
                 b = float(delta @ direction)
@@ -82,12 +82,13 @@ def placement_options(state, table, physics, limit=12):
     for identity in state.legal_ids:
         target = state.by_id[identity]
         for pocket_id, pocket in table.pockets.items():
-            direction = unit(np.asarray(pocket) - target.xy)
+            aim = direct_aim_point(target.xy, pocket_id, table, r)
+            direction = unit(aim - target.xy)
             contact = target.xy - 2 * r * direction
             width = effective_pocket_width(target.xy, pocket_id, table, r)
             if width <= 0 or not ball_position_allowed(contact, table, r):
                 continue
-            if not path_clear(state, target.xy, np.asarray(pocket), {"cue", identity}, r):
+            if not path_clear(state, target.xy, aim, {"cue", identity}, r):
                 continue
             incoming = contact - array
             distance = np.linalg.norm(incoming, axis=1)
@@ -128,7 +129,7 @@ def placement_options(state, table, physics, limit=12):
                 continue
             identity, pocket_id, contact, do = corridors[column]
             target = state.by_id[identity]
-            direction = unit(np.asarray(table.pockets[pocket_id]) - target.xy)
+            direction = unit(direct_aim_point(target.xy, pocket_id, table, r) - target.xy)
             dc = float(np.linalg.norm(contact - cue))
             cut = float(unit(contact - cue) @ direction)
             shot = make_executable(

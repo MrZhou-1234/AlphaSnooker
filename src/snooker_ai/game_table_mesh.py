@@ -189,7 +189,10 @@ def pocket_surfaces(table, geometry):
             # of table aspect ratio; keep the original exposed arc between them.
             sx, sy = (1 if cx < w / 2 else -1), (1 if cy < length / 2 else -1)
             direction = math.atan2(sy, sx)
-            angles = np.linspace(direction - math.radians(36), direction + math.radians(36), 73)
+            # Span the opening between the two rounded jaws. Preserve the
+            # original outline on recordings with a larger capture circle.
+            half_arc = max(math.radians(36), math.asin(min(1., table.corner_pocket_width / (2*r))))
+            angles = np.linspace(direction - half_arc, direction + half_arc, 73)
             front = np.array([[cx + r * math.cos(a), cy + r * math.sin(a)] for a in angles])
             a, b = front[-1], front[0]
             back = np.array((cx - sx * 0.035, cy - sy * 0.035))
@@ -204,9 +207,10 @@ def pocket_surfaces(table, geometry):
                     for t in np.linspace(0, 1, 49)
                 ]
 
-            tangent = np.array((-sy, sx)) * 0.045
-            rear = curve(a, a - np.array((sx, sy)) * 0.055, back + tangent, back)
-            rear += curve(back, back - tangent, b - np.array((sx, sy)) * 0.055, b)[1:]
+            tangent = np.array((-sy, sx)) * min(0.045, r / 2)
+            offset = np.array((sx, sy)) * min(0.055, r / 2)
+            rear = curve(a, a - offset, back + tangent, back)
+            rear += curve(back, back - tangent, b - offset, b)[1:]
             outline = [p.tolist() for p in front] + [p.tolist() for p in rear[1:-1]]
         holes.append({"id": pocket["id"], "outline": outline, "entry_count": len(front)})
     cutouts = [h["outline"] for h in holes]
